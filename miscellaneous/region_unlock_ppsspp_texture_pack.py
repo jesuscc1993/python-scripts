@@ -2,10 +2,14 @@ import os
 import re
 import sys
 
+from mtfs import read_text_file, write_text_file
 from mtlogger import logger
 from mtprompt import Prompt
 
-PREPEND_PARENT = True
+
+INI_EXT = '.ini'
+INI_FILE_NAME = 'textures'
+REGION_UNLOCKED_SUFFIX = '_region_unlocked'
 
 
 def main():
@@ -22,21 +26,19 @@ def main():
 def process_subfolders(parent_dir: str):
   for child_dir in os.listdir(parent_dir):
     subdir_path = os.path.join(parent_dir, child_dir)
-    src_file_path = os.path.join(subdir_path, 'textures.ini')
-    dst_file_path = os.path.join(subdir_path, 'textures_region_unlocked.ini')
+    src_file_name = f'{INI_FILE_NAME}{INI_EXT}'
+    dst_file_name = f'{INI_FILE_NAME}{REGION_UNLOCKED_SUFFIX}{INI_EXT}'
+    src_file_path = os.path.join(subdir_path, src_file_name)
+    dst_file_path = os.path.join(subdir_path, dst_file_name)
 
     if not os.path.isfile(src_file_path):
       continue
 
-    with open(src_file_path, 'r', encoding='utf-8') as file:
-      content = file.read()
-
+    content = read_text_file(src_file_path)
     content = re.sub(
       r'^([0-9a-fA-F]{8})', '00000000', content, flags=re.MULTILINE
     )
-
-    with open(dst_file_path, 'w', encoding='utf-8') as file:
-      file.write(content)
+    write_text_file(dst_file_path, content)
 
 
 if __name__ == '__main__':
