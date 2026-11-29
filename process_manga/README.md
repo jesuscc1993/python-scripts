@@ -42,6 +42,10 @@ Crops a tall webtoon strip image into separate manga-sized pages.
 
 Deletes images that are near-duplicates of each other, based on perceptual hashing.
 
+### [delete_image_in_position.py](delete_image_in_position.py)
+
+Deletes images at a specified position within each chapter.
+
 ### [download_from_site.py](download_from_site.py)
 
 Downloads manga chapter images from a URL pattern.
