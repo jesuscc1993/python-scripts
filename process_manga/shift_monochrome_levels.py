@@ -11,6 +11,7 @@ from _image_utils import save_image_to_path
 
 LOGGING_ENABLED = False
 
+GRAYSCALE_TOLERANCE = 16
 LEVEL_TOLERANCE = 5
 MIN_PERCENTILE = 5
 MAX_PERCENTILE = 99.9
@@ -89,7 +90,7 @@ def process_image(
 
 def is_grayscale(
   img: Image.Image,
-  tolerance=8,
+  tolerance=GRAYSCALE_TOLERANCE,
 ):
   if img.mode == 'L':
     return True
