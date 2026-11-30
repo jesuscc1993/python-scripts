@@ -108,12 +108,10 @@ class TestMergeSplitChapters(unittest.TestCase):
       self.assertTrue(os.path.isdir(unrelated_folder))
       self.assertTrue(os.path.isdir(output_folder))
 
-  @patch('merge_split_chapters.logger.success')
   @patch('merge_split_chapters.logger.trace')
   def test_logs_trace_when_no_split_chapters_are_found(
     self,
     logger_trace,
-    _logger_success,
   ):
     with tempfile.TemporaryDirectory() as parent_folder:
       process_parent_folder(parent_folder)
