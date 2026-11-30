@@ -16,11 +16,9 @@ def main():
 def process_parent_folder(
   parent_folder_path: str,
 ):
-  crop = Prompt.bool('\nCrop borders and/or downscale?', default=True)
-
   script_names = ['../compress/extract_archives $dir']
 
-  if crop:
+  if Prompt.bool('\nCrop borders and/or downscale?', default=True):
     script_names.append('crop_borders $dir')
 
   script_names.extend(

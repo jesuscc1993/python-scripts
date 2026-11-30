@@ -16,13 +16,11 @@ def main():
 def process_parent_folder(
   parent_folder_path: str,
 ):
-  crop = Prompt.bool('\nCrop blanks and/or downscale?', default=True)
-
   script_names = [
     '../compress/extract_archives $dir',
   ]
 
-  if crop:
+  if Prompt.bool('\nCrop blanks and/or downscale?', default=True):
     script_names.append('crop_webtoon $dir')
 
   script_names.extend(
