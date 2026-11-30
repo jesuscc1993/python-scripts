@@ -9,14 +9,17 @@ from mtlogger import logger
 from mtprompt import Prompt
 from xml.etree import ElementTree
 
+from _common import IMAGE_EXTENSIONS
+
 MAX_RESULTS = 9
 TYPE_BLACKLIST = ['Light Novel', 'Novel']
 
 COMIC_INFO_FILENAME = 'ComicInfo.xml'
-COVER_FILENAME = 'cover.jpg'
+COVER_NAME = 'cover'
+COVER_FILENAME = f'{COVER_NAME}.jpg'
 NO_META_FILES = ['.noxml', '.nomedia']
 HIDDEN_FILES = NO_META_FILES + [COMIC_INFO_FILENAME]
-ALL_FILES = HIDDEN_FILES + [COVER_FILENAME]
+ALL_FILES = HIDDEN_FILES
 
 NO_RESULTS_FOUND_ERROR = 'No results found'
 
@@ -55,6 +58,9 @@ def process_dir(
       files_missing.append(filename)
     elif filename in HIDDEN_FILES and not Attr.is_hidden(file_path):
       Attr.hide(file_path)
+
+  if not find_cover_path(dir_path):
+    files_missing.append(COVER_FILENAME)
 
   if not files_missing:
     logger.trace(f'  Skipping "{dir_name}". All metadata files already exist.')
@@ -224,13 +230,16 @@ def generate_cover_image(
   cover_path: str,
 ):
   formatted_cover_path = format_path(cover_path)
-
-  if os.path.exists(cover_path):
-    logger.trace(f'  Skipping "{formatted_cover_path}". File already exists.')
-    return
-
   if not manga.image_url:
     logger.warn(f'  Skipping "{formatted_cover_path}". No cover image found.')
+    return
+
+  existing_cover_path = find_cover_path(os.path.dirname(cover_path))
+  if existing_cover_path:
+    formatted_existing_cover_path = format_path(existing_cover_path)
+    logger.trace(
+      f'  Skipping "{formatted_existing_cover_path}". File already exists.'
+    )
     return
 
   try:
@@ -246,6 +255,23 @@ def generate_cover_image(
 
   except Exception as ex:
     logger.error(f'Could not save "{formatted_cover_path}":\n{ex}')
+
+
+def find_cover_path(
+  dir_path: str,
+):
+  for entry in os.scandir(dir_path):
+    if not entry.is_file():
+      continue
+
+    name, extension = os.path.splitext(entry.name)
+    if (
+      name.lower() == COVER_NAME
+      and extension.lower().lstrip('.') in IMAGE_EXTENSIONS
+    ):
+      return entry.path
+
+  return None
 
 
 def format_path(file_path: str):
