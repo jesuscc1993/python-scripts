@@ -58,6 +58,10 @@ Searches MyAnimeList and generates a `ComicInfo.xml` + `cover.jpg` for each mang
 
 Merges chapter folders into their corresponding volume folders.
 
+### [merge_split_chapters.py](merge_split_chapters.py)
+
+Merges chapter part folders into a new chapter folder, renumbering image files sequentially.
+
 ### [prefix_volumes.py](prefix_volumes.py)
 
 Prefixes chapter files/folders with their volume number.
