@@ -9,10 +9,8 @@ from merge_split_chapters import process_parent_folder
 
 
 class TestMergeSplitChapters(unittest.TestCase):
-  @patch('merge_split_chapters.logger.success')
   def test_merges_any_number_of_parts_into_a_new_sequential_folder(
     self,
-    _logger_success,
   ):
     with tempfile.TemporaryDirectory() as parent_folder:
       part_folders = [
@@ -82,10 +80,8 @@ class TestMergeSplitChapters(unittest.TestCase):
       self.assertEqual(sorted(os.listdir(part_two)), ['002.jpg'])
       self.assertTrue(os.path.exists(part_two))
 
-  @patch('merge_split_chapters.logger.success')
   def test_index_prefix_is_optional_and_unmarked_folders_are_skipped(
     self,
-    _logger_success,
   ):
     with tempfile.TemporaryDirectory() as parent_folder:
       part_one = os.path.join(parent_folder, 'Ch.019 Pt. 1')
