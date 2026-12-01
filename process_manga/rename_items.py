@@ -96,7 +96,7 @@ def get_processed_name(
   new_name = replace(r'\s*\[\d*\]\s*', ' ', new_name)
 
   # remove unnecessary tags
-  new_name = replace(r'\s*\(official\)\s*', ' ', new_name)
+  new_name = replace(r'\s*\((?:official|[a-z]{2})\)\s*', ' ', new_name)
 
   # prettify volume number
   new_name = replace(
