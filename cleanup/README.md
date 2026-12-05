@@ -20,6 +20,10 @@ Deletes Chrome and Firefox cache folders.
 Clears the npm, yarn, pip and DISM component caches.<br>
 Requires admin privileges.
 
+### [clean_recycle_bin.py](clean_recycle_bin.py)
+
+Empties the Recycle Bin (Windows only).
+
 ### [clean_system_files.py](clean_system_files.py)
 
 Deletes temporary files and crash dump files.
