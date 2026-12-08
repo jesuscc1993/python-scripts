@@ -1,8 +1,8 @@
 import os
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import DataType, parse_arg
 from spotdl import Spotdl
 from spotdl.utils.search import parse_query
 
@@ -10,16 +10,15 @@ from _constants import OUTPUT_DIR_PATH
 
 
 def main():
-  spotify_url = (
-    sys.argv[1]
-    if len(sys.argv) > 1
-    else Prompt.str('Enter a Spotify track/album/playlist URL')
+  spotify_url = parse_arg(1)
+  output_dir_path = parse_arg(
+    2,
+    DataType.STR,
+    os.path.join(OUTPUT_DIR_PATH, 'spotify'),
   )
-  output_dir_path = (
-    sys.argv[2]
-    if len(sys.argv) > 2
-    else os.path.join(OUTPUT_DIR_PATH, 'spotify')
-  )
+
+  if spotify_url is None:
+    spotify_url = Prompt.str('Enter a Spotify track/album/playlist URL')
 
   download_from_spotify(output_dir_path, spotify_url)
 

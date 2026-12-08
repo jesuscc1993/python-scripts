@@ -1,9 +1,7 @@
 import re
-import sys
-
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_list
+from mtvalidation import DataType, parse_arg
 
 from _common import find_in_issue_ids
 
@@ -11,9 +9,8 @@ CODE_PATTERN = re.compile(r'\b[A-Z]{2}\b')
 
 
 def main():
-  if len(sys.argv) > 1:
-    issue_ids = to_list(sys.argv[1])
-  else:
+  issue_ids = parse_arg(1, DataType.LIST)
+  if issue_ids is None:
     issue_ids = Prompt.list('Enter issue IDs')
 
   if not issue_ids:

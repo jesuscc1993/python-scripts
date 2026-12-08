@@ -1,11 +1,11 @@
 import os
 import shutil
-import sys
 import time
 
 from mtattr import Attr
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 
 from _common import (
   rename_with_timestamp,
@@ -17,10 +17,11 @@ from _constants import SUCCESS_TIMEOUT
 
 
 def main():
-  if len(sys.argv) > 1:
-    og_file_path = sys.argv[1]
-    watch = sys.argv[2] == 'watch' if len(sys.argv) > 2 else False
-  else:
+  og_file_path = parse_arg(1)
+  watch_arg = parse_arg(2)
+  watch = watch_arg == 'watch' if watch_arg is not None else False
+
+  if og_file_path is None:
     og_file_path = Prompt.file('Enter the path to the file to backup')
     watch = False
 

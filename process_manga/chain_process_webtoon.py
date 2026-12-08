@@ -1,16 +1,16 @@
-import sys
-
 from mtlogger import logger
-from mtprompt import Prompt, to_dir
+from mtprompt import Prompt
+from mtvalidation import DataType, parse_arg
 
 from _common import select_parent_folder, run_scripts_in_sequence
 
 
 def main():
-  if len(sys.argv) > 1:
-    process_parent_folder(to_dir(sys.argv[1]))
-  else:
+  parent_folder = parse_arg(1, DataType.DIR)
+  if parent_folder is None:
     select_parent_folder(None, process_parent_folder)
+  else:
+    process_parent_folder(parent_folder)
 
 
 def process_parent_folder(

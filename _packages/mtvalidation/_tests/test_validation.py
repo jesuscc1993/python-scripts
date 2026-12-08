@@ -3,8 +3,12 @@ import sys
 import tempfile
 import unittest
 
+from unittest.mock import patch
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from mtprompt import (
+from mtvalidation import (
+  DataType,
+  parse_arg,
   to_bool,
   to_float,
   to_int,
@@ -107,6 +111,24 @@ class ToListTests(unittest.TestCase):
 
   def test_parses_single_quoted_item(self):
     self.assertEqual(to_list("'foo',bar"), ['foo', 'bar'])
+
+
+class ParseArgTests(unittest.TestCase):
+  def test_parses_present_argument(self):
+    with patch.object(sys, 'argv', ['script.py', '42']):
+      self.assertEqual(parse_arg(1, DataType.INT), 42)
+
+  def test_parses_string_argument_by_default(self):
+    with patch.object(sys, 'argv', ['script.py', 'value']):
+      self.assertEqual(parse_arg(1), 'value')
+
+  def test_uses_default_for_missing_argument(self):
+    with patch.object(sys, 'argv', ['script.py']):
+      self.assertEqual(parse_arg(1, DataType.INT, 10), 10)
+
+  def test_uses_string_default_for_missing_argument(self):
+    with patch.object(sys, 'argv', ['script.py']):
+      self.assertEqual(parse_arg(1, default='value'), 'value')
 
 
 if __name__ == '__main__':

@@ -1,9 +1,8 @@
 import os
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_path
+from mtvalidation import DataType, parse_arg
 
 from _common import (
   add_missing_spaces_to_subs_file,
@@ -14,9 +13,8 @@ from _constants import SUBTITLE_EXTS
 
 
 def main():
-  if len(sys.argv) > 1:
-    input_path = to_path(sys.argv[1])
-  else:
+  input_path = parse_arg(1, DataType.PATH)
+  if input_path is None:
     input_path = Prompt.path('Enter the path to an SRT file or directory')
 
   logger.log(f'Processing subtitle files in "{input_path}"...')

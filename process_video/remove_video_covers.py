@@ -2,11 +2,10 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_path
+from mtvalidation import DataType, parse_arg
 from mutagen.asf import ASF
 from mutagen.mp4 import MP4
 from tqdm import tqdm
@@ -16,9 +15,8 @@ from _constants import MP4_EXTS, VIDEO_EXTS, WMV_EXT
 
 
 def main():
-  if len(sys.argv) > 1:
-    input_path = to_path(sys.argv[1])
-  else:
+  input_path = parse_arg(1, DataType.PATH)
+  if input_path is None:
     input_path = Prompt.path('Enter the path to a video file or directory')
 
   logger.log(f'Removing video covers from "{input_path}"...')

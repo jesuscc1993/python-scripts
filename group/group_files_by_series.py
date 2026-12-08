@@ -1,25 +1,23 @@
 import os
 import re
-import sys
 
 from concurrent.futures import ThreadPoolExecutor
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_bool, to_dir
+from mtvalidation import DataType, parse_arg
 from tqdm import tqdm
 
 from _common import FILE_BLACKLIST, find_files_to_process, group_files
 
 
 def main():
-  parent_dir = (
-    to_dir(sys.argv[1])
-    if len(sys.argv) > 1
-    else Prompt.dir(
+  parent_dir = parse_arg(1, DataType.DIR)
+  normalize_names = parse_arg(2, DataType.BOOL, False)
+
+  if parent_dir is None:
+    parent_dir = Prompt.dir(
       'Enter the path to the directory containing the files you want to group'
     )
-  )
-  normalize_names = to_bool(sys.argv[2]) if len(sys.argv) > 2 else False
 
   files_to_process = find_files_to_process(parent_dir, should_process_item)
 

@@ -1,10 +1,8 @@
 import os
 import subprocess
-import sys
-
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_path
+from mtvalidation import DataType, parse_arg
 from send2trash import send2trash
 
 from _common import post_process_subs_file
@@ -13,9 +11,8 @@ from _constants import SUBTITLE_EXTS, SRT_EXT
 
 
 def main():
-  if len(sys.argv) > 1:
-    input_path = to_path(sys.argv[1])
-  else:
+  input_path = parse_arg(1, DataType.PATH)
+  if input_path is None:
     input_path = Prompt.path('Enter the path to a subtitle file or directory')
 
   logger.log(f'Converting subtitles to SRT in "{input_path}"...')

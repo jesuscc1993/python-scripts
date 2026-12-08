@@ -1,13 +1,12 @@
 import mtsound
 import os
 import requests
-import sys
 
 from PIL import Image
 from io import BytesIO
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_bool, to_dir
+from mtvalidation import DataType, parse_arg
 from natsort import natsorted
 
 from _common import resize_image
@@ -38,11 +37,11 @@ COVER_URL_MAP = {
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_folder = to_dir(sys.argv[1])
-    cover_type = sys.argv[2] if len(sys.argv) > 2 else 'capsule'
-    overwrite_existing = to_bool(sys.argv[3]) if len(sys.argv) > 3 else False
-  else:
+  parent_folder = parse_arg(1, DataType.DIR)
+  cover_type = parse_arg(2, DataType.STR, 'capsule')
+  overwrite_existing = parse_arg(3, DataType.BOOL, False)
+
+  if parent_folder is None:
     parent_folder, cover_type, overwrite_existing = prompt_params()
 
   generate_covers(parent_folder, cover_type, overwrite_existing)

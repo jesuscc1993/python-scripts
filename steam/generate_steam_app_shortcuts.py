@@ -1,11 +1,11 @@
 import glob
 import os
 import re
-import sys
 
 from mtlogger import logger
 from mtfs import read_text_file, write_text_file
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 
 DRIVES = ['D:/', 'E:/', 'Z:/']
 LIBRARY_DIR = 'SteamLibrary'
@@ -22,13 +22,11 @@ VDF_TOKEN_REGEXP = re.compile(r'\{|\}|"((?:\\.|[^"\\])*)"')
 
 
 def main():
-  out_dir = (
-    sys.argv[1]
-    if len(sys.argv) > 1
-    else Prompt.dir(
+  out_dir = parse_arg(1)
+  if out_dir is None:
+    out_dir = Prompt.dir(
       'Enter the path to the directory where shortcuts will be saved'
     )
-  )
 
   library_paths = find_library_paths()
   if not library_paths:

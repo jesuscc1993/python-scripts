@@ -1,12 +1,12 @@
 import os
 import re
 import requests
-import sys
 
 from mal import Manga, MangaSearch, MangaSearchResult, config
 from mtattr import Attr
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 from xml.etree import ElementTree
 
 from _common import IMAGE_EXTENSIONS
@@ -27,9 +27,8 @@ ENTRY_URL_REGEX = re.compile(r'^https://myanimelist\.net/manga/(\d+)/')
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_dir = sys.argv[1]
-  else:
+  parent_dir = parse_arg(1)
+  if parent_dir is None:
     parent_dir = Prompt.dir(
       'Enter the path to the directory containing your manga'
     )

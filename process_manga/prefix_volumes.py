@@ -1,26 +1,25 @@
 import mtsound
 import os
 import re
-import sys
 
 from mtlogger import Fore, logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 from tqdm import tqdm
 
 from _common import ITEM_EXTENSIONS, get_chapter
 
 
 def main():
-  if len(sys.argv) > 1:
-    folder = sys.argv[1]
-  else:
+  folder = parse_arg(1)
+  ranges = parse_arg(2)
+
+  if folder is None:
     folder = Prompt.dir(
       'Enter the path to the parent folder containing the chapter folders you want to prefix'
     )
 
-  if len(sys.argv) > 2:
-    ranges = sys.argv[2]
-  else:
+  if ranges is None:
     ranges = prompt_chapter_ranges(folder)
 
   if folder and ranges:

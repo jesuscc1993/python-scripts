@@ -3,14 +3,13 @@ import numpy as np
 import os
 import shutil
 import subprocess
-import sys
 
 from PIL import Image, ImageDraw, ImageFont
 from mtfont import Font, SegoeFontName
 from mtfs import read_file
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_bool, to_path
+from mtvalidation import DataType, parse_arg
 from mutagen.asf import ASF, ASFByteArrayAttribute
 from mutagen.mp4 import MP4, MP4Cover
 from tqdm import tqdm
@@ -29,10 +28,10 @@ OVERLAY_BG_ALPHA = 192
 
 
 def main():
-  if len(sys.argv) > 1:
-    input_path = to_path(sys.argv[1])
-    override_existing = to_bool(sys.argv[2]) if len(sys.argv) > 2 else False
-  else:
+  input_path = parse_arg(1, DataType.PATH)
+  override_existing = parse_arg(2, DataType.BOOL, False)
+
+  if input_path is None:
     input_path = Prompt.path('Enter the path to a video file or directory')
     override_existing = Prompt.bool(
       'Override existing covers if present?', default=False

@@ -2,11 +2,10 @@ import json
 import os
 import re
 import subprocess
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_path
+from mtvalidation import DataType, parse_arg
 
 from _common import post_process_subs_file
 from _constants import SUBTITLE_EXTS_BY_CODEC, VIDEO_EXTS
@@ -17,9 +16,8 @@ SUBTITLES_PATH = 'subtitles'
 
 
 def main():
-  if len(sys.argv) > 1:
-    input_path = to_path(sys.argv[1])
-  else:
+  input_path = parse_arg(1, DataType.PATH)
+  if input_path is None:
     input_path = Prompt.path('Enter the path to a video file or directory')
 
   logger.log(f'Extracting subs for "{input_path}"...')

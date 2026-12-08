@@ -1,11 +1,10 @@
 import os
-import sys
 
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_int
+from mtvalidation import DataType, parse_arg
 from tqdm import tqdm
 
 from _constants import COVER_NAMES
@@ -16,10 +15,10 @@ MAX_COVER_H = 450
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_dir = sys.argv[1]
-    depth = to_int(sys.argv[2]) if len(sys.argv) > 2 else 1
-  else:
+  parent_dir = parse_arg(1)
+  depth = parse_arg(2, DataType.INT, 1)
+
+  if parent_dir is None:
     parent_dir = Prompt.dir(
       'Enter the path to the directory containing your media'
     )

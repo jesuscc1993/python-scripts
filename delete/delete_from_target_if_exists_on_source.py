@@ -1,18 +1,18 @@
 from concurrent.futures import ThreadPoolExecutor
 import os
-import sys
 
 from send2trash import send2trash
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 from tqdm import tqdm
 
 
 def main():
-  if len(sys.argv) > 2:
-    dest_path = sys.argv[1]
-    src_path = sys.argv[2]
-  else:
+  dest_path = parse_arg(1)
+  src_path = parse_arg(2)
+
+  if dest_path is None or src_path is None:
     dest_path = Prompt.dir('Delete from path')
     src_path = Prompt.dir('...files that exist on path')
 

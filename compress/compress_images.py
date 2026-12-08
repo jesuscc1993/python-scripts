@@ -1,11 +1,10 @@
 import os
-import sys
 
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_dir, to_int
+from mtvalidation import DataType, parse_arg
 from tqdm import tqdm
 
 from _image_utils import (
@@ -25,23 +24,23 @@ output_ext = f'.{IMAGE_OUTPUT_FORMAT.lower()}'
 
 
 def main():
-  parent_dir = (
-    to_dir(sys.argv[1])
-    if len(sys.argv) > 1
-    else Prompt.dir(
-      'Enter the path to the directory containing the images you want to compress'
-    )
-  )
+  parent_dir = parse_arg(1, DataType.DIR)
+  lossless_arg = parse_arg(2)
   lossless = (
-    sys.argv[2].lower() == LOSSLESS
-    if len(sys.argv) > 2
+    lossless_arg.lower() == LOSSLESS
+    if lossless_arg is not None
     else IMAGE_OUTPUT_LOSSLESS_COMPRESSION
   )
   quality = (
-    to_int(sys.argv[2])
-    if len(sys.argv) > 2 and not lossless
+    parse_arg(2, DataType.INT, IMAGE_OUTPUT_QUALITY)
+    if not lossless
     else IMAGE_OUTPUT_QUALITY
   )
+
+  if parent_dir is None:
+    parent_dir = Prompt.dir(
+      'Enter the path to the directory containing the images you want to compress'
+    )
 
   logger.log(f'Compressing images in "{parent_dir}"...')
   compress_child_images(parent_dir, lossless, quality)

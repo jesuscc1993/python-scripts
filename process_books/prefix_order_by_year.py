@@ -1,10 +1,10 @@
 import os
 import re
-import sys
 
 from difflib import SequenceMatcher
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 
 HEADER_PATTERN = re.compile(r'^Publication Order of', re.IGNORECASE)
 YEAR_PATTERN = re.compile(r'\((\d{4})\)')
@@ -19,10 +19,10 @@ FUZZY_MATCH_THRESHOLD = 0.8
 
 
 def main():
-  if len(sys.argv) > 2:
-    parent_dir = sys.argv[1]
-    order_file = sys.argv[2]
-  else:
+  parent_dir = parse_arg(1)
+  order_file = parse_arg(2)
+
+  if parent_dir is None or order_file is None:
     parent_dir = Prompt.dir(
       'Enter the path to the directory containing the subfolders you want to order'
     )

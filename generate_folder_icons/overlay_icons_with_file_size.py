@@ -3,7 +3,6 @@ import math
 import mtsound
 import os
 import shutil
-import sys
 import win32con
 import win32gui
 import win32ui
@@ -14,7 +13,7 @@ from mtfont import Font, SegoeFontName
 from mtlogger import logger
 from mtfs import read_metadata, write_metadata
 from mtprompt import Prompt
-from mtvalidation import to_bool, to_dir, to_int
+from mtvalidation import DataType, parse_arg
 
 from _constants import (
   DESKTOP_INI_FILENAME,
@@ -56,12 +55,12 @@ UNITS_COLOR = (192, 192, 192, 255)
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_path = to_dir(sys.argv[1])
-    depth = to_int(sys.argv[2]) if len(sys.argv) > 2 else 1
-    overwrite_existing = to_bool(sys.argv[3]) if len(sys.argv) > 3 else False
-    force_recalculate = to_bool(sys.argv[4]) if len(sys.argv) > 4 else False
-  else:
+  parent_path = parse_arg(1, DataType.DIR)
+  depth = parse_arg(2, DataType.INT, 1)
+  overwrite_existing = parse_arg(3, DataType.BOOL, False)
+  force_recalculate = parse_arg(4, DataType.BOOL, False)
+
+  if parent_path is None:
     parent_path = Prompt.dir(
       'Enter the path to the directory containing the exes you want to process'
     )

@@ -1,5 +1,4 @@
 import os
-import sys
 import subprocess
 
 from send2trash import send2trash
@@ -7,7 +6,7 @@ from send2trash import send2trash
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_dir
+from mtvalidation import DataType, parse_arg
 from tqdm import tqdm
 
 AUDIO_EXTS = [
@@ -26,12 +25,11 @@ MP3_EXT = '.mp3'
 
 
 def main():
-  parent_path = (
-    to_dir(sys.argv[1])
-    if len(sys.argv) > 1
-    else Prompt.dir('Enter the folder path to process')
-  )
-  bitrate = sys.argv[2] if len(sys.argv) > 2 else MP3_BITRATE
+  parent_path = parse_arg(1, DataType.DIR)
+  bitrate = parse_arg(2, DataType.STR, MP3_BITRATE)
+
+  if parent_path is None:
+    parent_path = Prompt.dir('Enter the folder path to process')
 
   files_to_convert = []
   for root, _, filenames in os.walk(parent_path):

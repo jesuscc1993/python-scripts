@@ -2,13 +2,13 @@ import colorsys
 import hashlib
 import os
 import re
-import sys
 
 from itertools import combinations
 from PIL import Image, ImageDraw, ImageFont
 from mtfont import Font, SegoeFontName
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 
 BOOK_EXTENSIONS = ['.epub']
 COVER_EXT = '.webp'
@@ -43,9 +43,8 @@ TAG_PATTERN = re.compile(r'^\[([^\]]+)\]\s*')
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_dir = sys.argv[1]
-  else:
+  parent_dir = parse_arg(1)
+  if parent_dir is None:
     parent_dir = Prompt.dir(
       'Enter the path to the directory containing your books'
     )

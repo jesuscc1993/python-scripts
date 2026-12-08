@@ -1,10 +1,9 @@
 import os
 import re
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_int, to_path
+from mtvalidation import DataType, parse_arg
 from send2trash import send2trash
 from tqdm import tqdm
 
@@ -12,16 +11,15 @@ from _common import IMAGE_EXTENSIONS
 
 
 def main():
-  if len(sys.argv) > 1:
-    folder_path = to_path(sys.argv[1])
-  else:
+  folder_path = parse_arg(1, DataType.PATH)
+  img_spot = parse_arg(2, DataType.INT)
+
+  if folder_path is None:
     folder_path = Prompt.path(
       'Enter the path to the parent folder containing the chapter folders you want to delete images from'
     )
 
-  if len(sys.argv) > 2:
-    img_spot = to_int(sys.argv[2])
-  else:
+  if img_spot is None:
     img_spot = Prompt.int(
       'Enter the position of the image to delete (1 = first, -1 = last)',
       default=1,

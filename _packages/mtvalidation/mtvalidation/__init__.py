@@ -1,4 +1,18 @@
 import os
+import sys
+
+from enum import Enum
+
+
+class DataType(Enum):
+  BOOL = 'bool'
+  DIR = 'dir'
+  FILE = 'file'
+  FLOAT = 'float'
+  INT = 'int'
+  LIST = 'list'
+  PATH = 'path'
+  STR = 'str'
 
 
 def to_bool(val: str):
@@ -60,6 +74,32 @@ def to_file(val: str):
 def to_list(val: str):
   separator = '|' if '|' in val else ';' if ';' in val else ','
   return [_strip_quotes(item.strip()) for item in val.split(separator)]
+
+
+_VALIDATION_PARSERS = {
+  DataType.STR: str,
+  DataType.BOOL: to_bool,
+  DataType.INT: to_int,
+  DataType.FLOAT: to_float,
+  DataType.PATH: to_path,
+  DataType.DIR: to_dir,
+  DataType.FILE: to_file,
+  DataType.LIST: to_list,
+}
+
+
+def parse_arg(
+  index: int,
+  data_type: DataType = None,
+  default=None,
+):
+  if len(sys.argv) <= index:
+    return default
+
+  if data_type:
+    return _VALIDATION_PARSERS[data_type](sys.argv[index])
+
+  return sys.argv[index]
 
 
 def _strip_quotes(value: str):

@@ -1,26 +1,23 @@
-import sys
-
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_bool, to_dir, to_int, to_list
+from mtvalidation import DataType, parse_arg
 
 from _common import compress_child_folders
 from _constants import FAILED, INCOMPLETE, SUCCEEDED, ZIP_TYPES
 
 
 def main():
-  parent_dir = (
-    to_dir(sys.argv[1])
-    if len(sys.argv) > 1
-    else Prompt.dir(
+  parent_dir = parse_arg(1, DataType.DIR)
+  output_type = parse_arg(2, DataType.STR, ZIP_TYPES[0])
+  delete_original = parse_arg(3, DataType.BOOL, False)
+  exclusion_patterns = parse_arg(4, DataType.LIST)
+  min_depth = parse_arg(5, DataType.INT, 2)
+  max_depth = parse_arg(6, DataType.INT, min_depth)
+
+  if parent_dir is None:
+    parent_dir = Prompt.dir(
       'Enter the path to the directory containing the folders you want to compress'
     )
-  )
-  output_type = sys.argv[2] if len(sys.argv) > 2 else ZIP_TYPES[0]
-  delete_original = to_bool(sys.argv[3]) if len(sys.argv) > 3 else False
-  exclusion_patterns = to_list(sys.argv[4]) if len(sys.argv) > 4 else None
-  min_depth = to_int(sys.argv[5]) if len(sys.argv) > 5 else 2
-  max_depth = to_int(sys.argv[6]) if len(sys.argv) > 6 else min_depth
 
   logger.log(f'Compressing subfolders in "{parent_dir}"...')
   status = compress_child_folders(

@@ -1,10 +1,10 @@
 import mtsound
 import os
-import sys
 
 from PIL import Image
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 from collections.abc import Callable
 
 from _constants import FOLDER_IMAGE_FILENAME, FOLDER_IMAGE_SIZE
@@ -13,9 +13,8 @@ from _constants import FOLDER_IMAGE_FILENAME, FOLDER_IMAGE_SIZE
 def process_parent_folder(
   process_folder: Callable,
 ):
-  if len(sys.argv) > 1:
-    parent_folder = sys.argv[1]
-  else:
+  parent_folder = parse_arg(1)
+  if parent_folder is None:
     parent_folder = Prompt.dir(
       'Enter the path to the parent folder containing the folders you want to generate icons for.\nLeave empty to provide and process a single folder instead',
       optional=True,

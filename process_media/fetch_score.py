@@ -1,7 +1,6 @@
 import os
 import re
 import requests
-import sys
 
 
 from mal import (
@@ -16,7 +15,7 @@ from mal import (
 from mtlogger import logger
 from mtfs import read_metadata, write_metadata
 from mtprompt import Prompt
-from mtvalidation import to_int
+from mtvalidation import DataType, parse_arg
 
 from _common import collect_dirs_to_process
 
@@ -35,21 +34,23 @@ ENTRY_URL_REGEX = re.compile(r'^https://myanimelist\.net/(anime|manga)/(\d+)/')
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_dir = sys.argv[1]
-    depth = to_int(sys.argv[2]) if len(sys.argv) > 2 else 1
-    media_type = (
-      MEDIA_TYPES[to_int(sys.argv[3]) - 1]
-      if len(sys.argv) > 3
-      else ANIME_MEDIA_TYPE
-    )
-  else:
+  parent_dir = parse_arg(1)
+  depth = parse_arg(2, DataType.INT, 1)
+  media_type_arg = parse_arg(3, DataType.INT)
+
+  if parent_dir is None:
     parent_dir = Prompt.dir(
       'Enter the path to the directory containing your media'
     )
     depth = Prompt.int('Enter the depth for processing subfolders', default=1)
     media_type = Prompt.option(
       MEDIA_TYPES, 'Select the media type', default=ANIME_MEDIA_TYPE
+    )
+  else:
+    media_type = (
+      MEDIA_TYPES[media_type_arg - 1]
+      if media_type_arg is not None
+      else ANIME_MEDIA_TYPE
     )
 
   if media_type not in MEDIA_TYPES:

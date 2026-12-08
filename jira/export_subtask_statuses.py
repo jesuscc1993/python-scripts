@@ -1,11 +1,10 @@
 import os
-import sys
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from jira.resources import Issue
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_list, to_bool
+from mtvalidation import DataType, parse_arg
 from openpyxl import Workbook
 from openpyxl.styles import Font
 from tqdm import tqdm
@@ -20,10 +19,10 @@ MAX_RESULTS = 255
 
 
 def main():
-  if len(sys.argv) > 1:
-    ticket_ids = to_list(sys.argv[1])
-    skip_completed = to_bool(sys.argv[2]) if len(sys.argv) > 2 else False
-  else:
+  ticket_ids = parse_arg(1, DataType.LIST)
+  skip_completed = parse_arg(2, DataType.BOOL, False)
+
+  if ticket_ids is None:
     ticket_ids = Prompt.list('Enter parent ticket IDs')
     skip_completed = Prompt.bool(
       'Skip completed tasks (Done/Closed)?', default=False

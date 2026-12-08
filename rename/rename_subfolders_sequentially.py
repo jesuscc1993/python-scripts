@@ -1,16 +1,15 @@
 import os
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 
 from _common import rename_items_by_sequential_pattern
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_dir = sys.argv[1]
-  else:
+  parent_dir = parse_arg(1)
+  if parent_dir is None:
     parent_dir = Prompt.dir(
       'Enter the path to the directory containing your folders'
     )

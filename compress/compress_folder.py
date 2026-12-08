@@ -1,22 +1,21 @@
-import sys
-
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_bool, to_dir, to_list
+from mtvalidation import DataType, parse_arg
 
 from _common import compress_folder
 from _constants import FAILED, INCOMPLETE, SUCCEEDED, ZIP_TYPES
 
 
 def main():
-  folder_path = (
-    to_dir(sys.argv[1])
-    if len(sys.argv) > 1
-    else Prompt.dir('Enter the path to the folder you want to compress')
-  )
-  output_type = sys.argv[2] if len(sys.argv) > 2 else ZIP_TYPES[0]
-  delete_original = to_bool(sys.argv[3]) if len(sys.argv) > 3 else False
-  exclusion_patterns = to_list(sys.argv[4]) if len(sys.argv) > 4 else None
+  folder_path = parse_arg(1, DataType.DIR)
+  output_type = parse_arg(2, DataType.STR, ZIP_TYPES[0])
+  delete_original = parse_arg(3, DataType.BOOL, False)
+  exclusion_patterns = parse_arg(4, DataType.LIST)
+
+  if folder_path is None:
+    folder_path = Prompt.dir(
+      'Enter the path to the folder you want to compress'
+    )
 
   logger.log(f'Compressing folder "{folder_path}"...')
   status = compress_folder(

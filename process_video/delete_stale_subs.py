@@ -1,10 +1,9 @@
 import os
-import sys
 
 from send2trash import send2trash
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_path
+from mtvalidation import DataType, parse_arg
 
 from _constants import SUBTITLE_EXTS, VIDEO_EXTS
 
@@ -12,9 +11,8 @@ SUBTITLES_PATHS = {'subs', 'subtitles'}
 
 
 def main():
-  if len(sys.argv) > 1:
-    input_path = to_path(sys.argv[1])
-  else:
+  input_path = parse_arg(1, DataType.PATH)
+  if input_path is None:
     input_path = Prompt.dir(
       'Enter the path to the directory containing your video files'
     )

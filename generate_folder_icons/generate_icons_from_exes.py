@@ -1,11 +1,10 @@
 import mtsound
 import os
 import re
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_dir, to_int
+from mtvalidation import DataType, parse_arg
 
 from _common import set_folder_icon
 
@@ -28,10 +27,10 @@ EXE_EXCLUSION_PATTERNS = [
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_path = to_dir(sys.argv[1])
-    depth = to_int(sys.argv[2]) if len(sys.argv) > 2 else 1
-  else:
+  parent_path = parse_arg(1, DataType.DIR)
+  depth = parse_arg(2, DataType.INT, 1)
+
+  if parent_path is None:
     parent_path = Prompt.dir(
       'Enter the path to the directory containing the exes you want to process'
     )

@@ -1,10 +1,10 @@
 import os
 import re
-import sys
 
 from mtfs import read_text_file, write_text_file
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 
 
 INI_EXT = '.ini'
@@ -13,9 +13,8 @@ REGION_UNLOCKED_SUFFIX = '_region_unlocked'
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_dir = sys.argv[1]
-  else:
+  parent_dir = parse_arg(1)
+  if parent_dir is None:
     parent_dir = Prompt.dir(
       'Enter the path to the directory containing the folders you want to process'
     )

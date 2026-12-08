@@ -1,10 +1,9 @@
 import numpy
-import sys
 
 from PIL import Image
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_dir
+from mtvalidation import DataType, parse_arg
 
 from _common import process_folder_images, select_parent_folder
 from _image_utils import resize_image, save_image_to_path
@@ -12,13 +11,14 @@ from _settings import MAX_HEIGHT, MAX_WIDTH, WHITE_THRESHOLD
 
 
 def main():
-  if len(sys.argv) > 1:
-    process_parent_folder(to_dir(sys.argv[1]))
-  else:
+  parent_folder = parse_arg(1, DataType.DIR)
+  if parent_folder is None:
     select_parent_folder(
       'Enter the path to the parent folder containing the folders or images you want to crop the borders of:\n',
       process_parent_folder,
     )
+  else:
+    process_parent_folder(parent_folder)
 
 
 def process_parent_folder(

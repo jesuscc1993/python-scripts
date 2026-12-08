@@ -1,29 +1,32 @@
 import itertools
 import os
 import re
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_bool, to_dir
+from mtvalidation import DataType, parse_arg
 
 from _common import get_chapter, select_parent_folder
 
 
 def main():
-  if len(sys.argv) > 1:
-    params = [to_dir(sys.argv[1])]
-    if len(sys.argv) > 2:
-      params.append(to_bool(sys.argv[2]))
-    if len(sys.argv) > 3:
-      params.append(to_bool(sys.argv[3]))
-    process_parent_folder(*params)
-  else:
+  dir_path = parse_arg(1, DataType.DIR)
+  prompt_for_deletion = parse_arg(2, DataType.BOOL)
+  recursive = parse_arg(3, DataType.BOOL)
+
+  if dir_path is None:
     select_parent_folder(
       'Enter the path to the parent folder containing the chapter folders:\n',
       process_parent_folder,
       {'log_success': False},
     )
+  else:
+    params = [dir_path]
+    if prompt_for_deletion is not None:
+      params.append(prompt_for_deletion)
+    if recursive is not None:
+      params.append(recursive)
+    process_parent_folder(*params)
 
 
 def process_parent_folder(

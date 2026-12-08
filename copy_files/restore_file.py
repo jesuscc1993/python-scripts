@@ -1,18 +1,17 @@
 import os
 import shutil
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 
 from _common import rename_with_timestamp, BACKUP_EXT, BACKUP_PATH
 from _constants import SUCCESS_TIMEOUT
 
 
 def main():
-  if len(sys.argv) > 1:
-    bak_file_path = sys.argv[1]
-  else:
+  bak_file_path = parse_arg(1)
+  if bak_file_path is None:
     bak_file_path = Prompt.file('Enter the path to the file to restore')
 
   try:

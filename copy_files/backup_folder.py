@@ -1,19 +1,19 @@
 import os
 import shutil
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 
 from _common import enforce_unique_path
 from _constants import SUCCESS_TIMEOUT
 
 
 def main():
-  if len(sys.argv) > 2:
-    src_dir_path = sys.argv[1]
-    dest_dir_path = sys.argv[2]
-  else:
+  src_dir_path = parse_arg(1)
+  dest_dir_path = parse_arg(2)
+
+  if src_dir_path is None or dest_dir_path is None:
     src_dir_path = Prompt.dir('Enter the path containing the files to copy')
     dest_dir_path = Prompt.str('Enter the path the files will be copied to')
 

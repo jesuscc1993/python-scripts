@@ -2,7 +2,6 @@ import math
 import os
 import re
 import shutil
-import sys
 
 from PIL import Image, ImageDraw, ImageFont
 from concurrent.futures import ThreadPoolExecutor
@@ -11,7 +10,7 @@ from mtfont import Font
 from mtfs import read_metadata, write_metadata
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_int
+from mtvalidation import DataType, parse_arg
 from tqdm import tqdm
 from xml.etree import ElementTree
 
@@ -45,10 +44,10 @@ SCORE_COLORS = {
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_dir = sys.argv[1]
-    depth = to_int(sys.argv[2]) if len(sys.argv) > 2 else 1
-  else:
+  parent_dir = parse_arg(1)
+  depth = parse_arg(2, DataType.INT, 1)
+
+  if parent_dir is None:
     parent_dir = Prompt.dir(
       'Enter the path to the directory containing your media'
     )

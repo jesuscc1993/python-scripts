@@ -1,10 +1,9 @@
 import os
 import re
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_dir
+from mtvalidation import DataType, parse_arg
 
 from _common import find_files_to_process, group_files
 
@@ -12,13 +11,11 @@ PROTOCOL_MAP = {'com.epicgames.launcher': 'Epic Games'}
 
 
 def main():
-  parent_dir = (
-    to_dir(sys.argv[1])
-    if len(sys.argv) > 1
-    else Prompt.dir(
+  parent_dir = parse_arg(1, DataType.DIR)
+  if parent_dir is None:
+    parent_dir = Prompt.dir(
       'Enter the path to the directory containing the files you want to group'
     )
-  )
 
   files_to_process = find_files_to_process(parent_dir, should_process_item)
   group_files(parent_dir, files_to_process, get_group_name)

@@ -1,20 +1,19 @@
-import sys
-
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_bool, to_file
+from mtvalidation import DataType, parse_arg
 
 from _common import extract_archive
 from _constants import FAILED, INCOMPLETE, SUCCEEDED
 
 
 def main():
-  archive_path = (
-    to_file(sys.argv[1])
-    if len(sys.argv) > 1
-    else Prompt.file('Enter the path to the archive you want to extract')
-  )
-  remove_archive = to_bool(sys.argv[2]) if len(sys.argv) > 2 else True
+  archive_path = parse_arg(1, DataType.FILE)
+  remove_archive = parse_arg(2, DataType.BOOL, True)
+
+  if archive_path is None:
+    archive_path = Prompt.file(
+      'Enter the path to the archive you want to extract'
+    )
 
   logger.log(f'Extracting archive "{archive_path}"...')
   status = extract_archive(archive_path, remove_archive)

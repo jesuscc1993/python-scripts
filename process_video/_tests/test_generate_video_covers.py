@@ -141,7 +141,7 @@ class TestGenerateVideoCovers(unittest.TestCase):
   def test_main_generates_cover_for_single_file(self):
     with (
       patch.object(
-        generate_video_covers.sys,
+        sys,
         'argv',
         ['generate_video_covers.py', self.video_path],
       ),
@@ -168,7 +168,7 @@ class TestGenerateVideoCovers(unittest.TestCase):
 
     with (
       patch.object(
-        generate_video_covers.sys,
+        sys,
         'argv',
         ['generate_video_covers.py', dir_path],
       ),

@@ -2,7 +2,6 @@ import contextlib
 import mtsound
 import os
 import requests
-import sys
 import time
 
 from PIL import Image
@@ -10,7 +9,7 @@ from io import BytesIO
 from mtlogger import logger
 from mtfs import read_json_file, write_json_file
 from mtprompt import Prompt
-from mtvalidation import to_bool, to_dir
+from mtvalidation import DataType, parse_arg
 from natsort import natsorted
 
 from _common import resize_image
@@ -29,10 +28,10 @@ CACHE_TTL = 24 * 60 * 60
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_folder = to_dir(sys.argv[1])
-    overwrite_existing = to_bool(sys.argv[2]) if len(sys.argv) > 2 else False
-  else:
+  parent_folder = parse_arg(1, DataType.DIR)
+  overwrite_existing = parse_arg(2, DataType.BOOL, False)
+
+  if parent_folder is None:
     parent_folder, overwrite_existing = prompt_params()
 
   generate_covers(parent_folder, overwrite_existing)

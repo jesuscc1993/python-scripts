@@ -1,7 +1,6 @@
 import os
 import re
 import shutil
-import sys
 
 from concurrent.futures import ThreadPoolExecutor
 from mtlogger import logger
@@ -9,7 +8,7 @@ from tqdm import tqdm
 
 from _common import FILE_BLACKLIST
 from mtprompt import Prompt
-from mtvalidation import to_dir
+from mtvalidation import DataType, parse_arg
 
 NUMBER_REGEX = r'\.?\s*(\d+(?:\.\d+)?)'
 CHAPTER_REGEX = r'Ch(?:ap(?:ter)?)?|Ep(?:isode)?|Ep(?:ilogue)?|Sp(?:ecial)?'
@@ -17,13 +16,11 @@ CHAPTER_NUMBER_REGEX = rf'(?:{CHAPTER_REGEX}){NUMBER_REGEX}'
 
 
 def main():
-  parent_dir = (
-    to_dir(sys.argv[1])
-    if len(sys.argv) > 1
-    else Prompt.dir(
+  parent_dir = parse_arg(1, DataType.DIR)
+  if parent_dir is None:
+    parent_dir = Prompt.dir(
       'Enter the path to the directory containing the files you want to group'
     )
-  )
 
   process_parent_folder(parent_dir)
 

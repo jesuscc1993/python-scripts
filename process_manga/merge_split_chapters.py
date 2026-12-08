@@ -1,10 +1,9 @@
 import os
 import re
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_dir
+from mtvalidation import DataType, parse_arg
 from tqdm import tqdm
 
 from _common import get_chapter, select_parent_folder
@@ -17,13 +16,14 @@ PART_LABEL_REGEX = re.compile(
 
 
 def main():
-  if len(sys.argv) > 1:
-    process_parent_folder(to_dir(sys.argv[1]))
-  else:
+  parent_folder = parse_arg(1, DataType.DIR)
+  if parent_folder is None:
     select_parent_folder(
       'Enter the path to the parent folder containing the chapter parts:\n',
       process_parent_folder,
     )
+  else:
+    process_parent_folder(parent_folder)
 
 
 def process_parent_folder(

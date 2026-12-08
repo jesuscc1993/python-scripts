@@ -1,11 +1,10 @@
 import os
 import re
-import sys
 
 from concurrent.futures import ThreadPoolExecutor
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_dir
+from mtvalidation import DataType, parse_arg
 from tqdm import tqdm
 from collections.abc import Callable
 
@@ -29,10 +28,11 @@ LOOKUP_EXTENSIONS = [
 
 
 def main():
-  if len(sys.argv) > 1:
-    process_parent_folder(to_dir(sys.argv[1]))
-  else:
+  parent_folder = parse_arg(1, DataType.DIR)
+  if parent_folder is None:
     prompt_parent_folder()
+  else:
+    process_parent_folder(parent_folder)
 
 
 def prompt_parent_folder():

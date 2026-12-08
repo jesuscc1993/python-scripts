@@ -1,22 +1,20 @@
 import os
-import sys
 import shutil
 
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import DataType, parse_arg
 
 from _common import enforce_unique_path
 from _constants import SUCCESS_TIMEOUT
 
 
 def main():
-  if len(sys.argv) > 2:
-    src_path = sys.argv[1]
-    dest_path = sys.argv[2]
-    matches_only = (
-      sys.argv[3] if len(sys.argv) > 3 else 'n'
-    ).strip().lower() == 'n'
-  else:
+  src_path = parse_arg(1)
+  dest_path = parse_arg(2)
+  matches_only = parse_arg(3, DataType.BOOL, True)
+
+  if src_path is None or dest_path is None:
     src_path = Prompt.dir('Enter the path containing the files to copy')
     dest_path = Prompt.str('Enter the path the files will be copied to')
     matches_only = Prompt.bool('Matches only?', default=True)

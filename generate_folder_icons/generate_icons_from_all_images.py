@@ -1,9 +1,8 @@
 import os
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_dir
+from mtvalidation import DataType, parse_arg
 
 from _common import image_to_ico
 
@@ -21,9 +20,8 @@ ICON_SIZES = [16, 32, 48, 256]
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_path = to_dir(sys.argv[1])
-  else:
+  parent_path = parse_arg(1, DataType.DIR)
+  if parent_path is None:
     parent_path = Prompt.dir(
       'Enter the path to the directory containing the images you want to process'
     )

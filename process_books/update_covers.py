@@ -1,7 +1,6 @@
 import os
 import re
 import shutil
-import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
@@ -10,6 +9,7 @@ from io import BytesIO
 from PIL import Image
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 
 BOOK_EXTENSIONS = ['.epub']
 COVER_EXTENSIONS = ['jpeg', 'jpg', 'png', 'webp']
@@ -22,9 +22,8 @@ CVT_PATTERN = re.compile(r'(.*)_cvt(_|\.)', re.IGNORECASE)
 
 
 def main():
-  if len(sys.argv) > 1:
-    parent_dir = sys.argv[1]
-  else:
+  parent_dir = parse_arg(1)
+  if parent_dir is None:
     parent_dir = Prompt.dir(
       'Enter the path to the directory containing your books'
     )

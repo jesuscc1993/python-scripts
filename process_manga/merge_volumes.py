@@ -1,11 +1,10 @@
 import os
 import shutil
-import sys
 
 from concurrent.futures import ThreadPoolExecutor
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_dir
+from mtvalidation import DataType, parse_arg
 from tqdm import tqdm
 
 from _common import (
@@ -17,13 +16,14 @@ from _common import (
 
 
 def main():
-  if len(sys.argv) > 1:
-    process_parent_folder(to_dir(sys.argv[1]))
-  else:
+  parent_folder = parse_arg(1, DataType.DIR)
+  if parent_folder is None:
     select_parent_folder(
       'Enter the path to the parent folder containing the volume folders you want to merge:\n',
       process_parent_folder,
     )
+  else:
+    process_parent_folder(parent_folder)
 
 
 def process_parent_folder(

@@ -1,20 +1,19 @@
 import json
 import os
 import re
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_dir
+from mtvalidation import DataType, parse_arg
 
 from _common import ITEM_EXTENSIONS, get_volume_and_chapter
 
 
 def main():
-  if len(sys.argv) > 2:
-    folder_a = to_dir(sys.argv[1])
-    folder_b = to_dir(sys.argv[2])
-  else:
+  folder_a = parse_arg(1, DataType.DIR)
+  folder_b = parse_arg(2, DataType.DIR)
+
+  if folder_a is None or folder_b is None:
     folder_a = Prompt.dir(
       'Enter the path to the first folder you want to compare'
     )

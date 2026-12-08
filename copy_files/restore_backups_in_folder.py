@@ -1,17 +1,16 @@
 import os
 import shutil
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
+from mtvalidation import parse_arg
 
 from _constants import SUCCESS_TIMEOUT
 
 
 def main():
-  if len(sys.argv) > 1:
-    src_path = sys.argv[1]
-  else:
+  src_path = parse_arg(1)
+  if src_path is None:
     src_path = Prompt.dir(
       'Enter the directory containing .bak files to restore'
     )

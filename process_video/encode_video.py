@@ -2,11 +2,10 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 
 from mtlogger import logger
-from mtprompt import Prompt, to_bool
-from mtvalidation import to_path
+from mtprompt import Prompt
+from mtvalidation import DataType, parse_arg
 from send2trash import send2trash
 from tqdm import tqdm
 
@@ -29,10 +28,10 @@ SETTINGS = {
 
 
 def main():
-  if len(sys.argv) > 1:
-    input_path = to_path(sys.argv[1])
-    backup_files = to_bool(sys.argv[2]) if len(sys.argv) > 2 else False
-  else:
+  input_path = parse_arg(1, DataType.PATH)
+  backup_files = parse_arg(2, DataType.BOOL, False)
+
+  if input_path is None:
     input_path = Prompt.path('Enter the path to a video file or directory')
     backup_files = Prompt.bool('Backup original files?', default=False)
 

@@ -1,15 +1,13 @@
 import os
-import sys
 
 from mtlogger import logger
 from mtprompt import Prompt
-from mtvalidation import to_path
+from mtvalidation import DataType, parse_arg
 
 
 def main():
-  if len(sys.argv) > 1:
-    path = to_path(sys.argv[1])
-  else:
+  path = parse_arg(1, DataType.PATH)
+  if path is None:
     path = Prompt.path(
       'Enter the path to the file/directory you want to rename'
     )
