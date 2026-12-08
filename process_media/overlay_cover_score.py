@@ -99,16 +99,12 @@ def process_dir(
   cover_img_path = find_cover(dir)
   cover_img_bak_path = find_cover(dir, is_backup=True)
 
-  if cover_img_path is None and cover_img_bak_path is None:
-    tqdm_dim(f'Skipping "{dir_name}". No cover found.')
-    return
-
-  if cover_img_bak_path is None:
+  if cover_img_bak_path is None and cover_img_path is not None:
     cover_img_bak_path = get_cover_path(
       dir, os.path.basename(cover_img_path), is_backup=True
     )
 
-  score_match = re.search(r'\{(\d{1,3})\}', os.path.basename(dir))
+  score_match = re.search(r'\{(\d{1,3})\}', dir_name)
   score = int(score_match.group(1)) if score_match else None
   score_source = 'name'
 
@@ -121,11 +117,13 @@ def process_dir(
     score_source = 'comic_info'
 
   if score is None:
-    score_source = None
     tqdm_dim(f'Skipping "{dir_name}". Score could not be inferred.')
     return
 
-  process_cover(dir, cover_img_path, cover_img_bak_path, score, font)
+  if cover_img_path is not None or cover_img_bak_path is not None:
+    process_cover(dir, cover_img_path, cover_img_bak_path, score, font)
+  else:
+    tqdm_dim(f'Skipping overlay for "{dir_name}". No cover was found.')
 
   if score_source == 'name':
     save_score_to_metadata(dir, score)
