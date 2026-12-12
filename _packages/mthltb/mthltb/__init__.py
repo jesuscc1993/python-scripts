@@ -66,7 +66,7 @@ def get_token(session):
     f'{HLTB_SEARCH_URL}/init?t=',
     headers={
       'Accept': '*/*',
-      'Referer': 'https://howlongtobeat.com/?q=',
+      'Referer': HLTB_SEARCH_QUERY_URL.format(''),
     },
     timeout=REQUEST_TIMEOUT,
   )
@@ -132,9 +132,9 @@ def build_headers(
 def normalize_game_name(
   name: str,
 ):
-  normalized = unicodedata.normalize('NFD', name)
+  normalized = name.replace('-', ' ').replace('’', "'")
+  normalized = unicodedata.normalize('NFD', normalized)
   normalized = re.sub(r'[\u0300-\u036f]', '', normalized)
-  normalized = normalized.replace('’', "'")
   normalized = re.sub(
     r"[^a-z _0-9`~!@#$%^&*()_=+|\\\]}[{;:',<.>/?]",
     '',

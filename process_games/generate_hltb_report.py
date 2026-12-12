@@ -1,8 +1,9 @@
 import argparse
 import os
+from urllib.parse import quote_plus
 
 from mtfs import read_json_file, write_json_file, write_text_file
-from mthltb import Hltb, HltbResult
+from mthltb import HLTB_SEARCH_QUERY_URL, Hltb, HltbResult, normalize_game_name
 from mtlogger import logger
 from mtprompt import Prompt
 from mtvalidation import to_list
@@ -102,7 +103,7 @@ def generate_hltb_scan_for_game_names(
       unmatched.append(game_name)
       continue
     if not has_playtime(result):
-      untracked.append(game_name)
+      untracked.append((game_name, result))
       continue
 
     matched.append((game_name, result))
@@ -150,9 +151,9 @@ def has_playtime(
 
 
 def write_output(
-  matched: list,
-  untracked: list,
-  unmatched: list,
+  matched: list[tuple[str, HltbResult]],
+  untracked: list[tuple[str, HltbResult]],
+  unmatched: list[str],
   output_filename: str,
 ):
   lines = [
@@ -183,8 +184,8 @@ def write_output(
       '### Games Without Reported Length',
       '',
     ]
-    for game_name in untracked:
-      lines.append(f'- {game_name}')
+    for game_name, result in untracked:
+      lines.append(f'- {format_game_name(game_name, result)}')
 
   if len(unmatched):
     lines += [
@@ -193,7 +194,7 @@ def write_output(
       '',
     ]
     for game_name in unmatched:
-      lines.append(f'- {game_name}')
+      lines.append(f'- {format_game_name(game_name)}')
 
   output_path = os.path.join(
     OUTPUT_DIR_PATH, HLTB_OUTPUT_DIRNAME, output_filename
@@ -202,6 +203,18 @@ def write_output(
 
   logger.success(f'Saved output to {output_path}')
   os.startfile(output_path)
+
+
+def format_game_name(game_name: str, result: HltbResult | None = None):
+  formatted_game_name = simplify_game_name(game_name)
+  formatted_url = (
+    result['url']
+    if result
+    else HLTB_SEARCH_QUERY_URL.format(
+      quote_plus(normalize_game_name(formatted_game_name))
+    )
+  )
+  return f'[{formatted_game_name}]({formatted_url})'
 
 
 def format_game_column(
