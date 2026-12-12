@@ -12,11 +12,13 @@ REQUEST_TIMEOUT = 10
 
 
 class HltbResult(TypedDict):
-  game_id: int
-  game_name: str
+  comp_100: int | None
   comp_main: int | None
   comp_plus: int | None
-  comp_100: int | None
+  count_review: int | None
+  game_id: int
+  game_name: str
+  review_score: int | None
   url: str
 
 

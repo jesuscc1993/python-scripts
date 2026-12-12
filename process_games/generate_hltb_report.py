@@ -174,7 +174,7 @@ def write_output(
       game_cell = format_game_column(game_name)
       matched_cell = format_matched_column(game_name, result)
       lines.append(
-        f'| {game_cell} | {matched_cell} | {format_score_col(result["review_score"])} | {format_hours_column(result["comp_main"])} | {format_hours_column(result["comp_plus"])} | {format_hours_column(result["comp_100"])} |'
+        f'| {game_cell} | {matched_cell} | {format_score_col(result["review_score"], result["count_review"])} | {format_hours_column(result["comp_main"])} | {format_hours_column(result["comp_plus"])} | {format_hours_column(result["comp_100"])} |'
       )
 
   if len(untracked):
@@ -223,10 +223,17 @@ def format_matched_column(
   )
 
 
-def format_score_col(
-  score: int,
-):
-  return f'{score}%' if score else EMPTY_CELL
+def format_score_col(score: int | None, count: int | None):
+  if not score:
+    return EMPTY_CELL
+  formatted_score = f'{score}%'
+  formatted_count = f'{count}' if count < 1000 else f'{count / 1000:.1f}k'
+  formatted_score = (
+    f'{formatted_score} <small class="dim">({formatted_count})</small>'
+    if formatted_count
+    else formatted_score
+  )
+  return f'<span class="justify-between">{formatted_score}</span>'
 
 
 def format_hours_column(
