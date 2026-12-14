@@ -77,6 +77,27 @@ class TestExtractSubs(unittest.TestCase):
 
     extract.assert_called_once_with('foo.mkv', 'foo.srt', 'foo.mkv', 2, '.srt')
 
+  def test_skips_video_when_matching_subtitle_exists(self):
+    with tempfile.TemporaryDirectory() as dir_path:
+      video_path = os.path.join(dir_path, 'foo.mkv')
+      subtitle_path = os.path.join(dir_path, 'foo.srt')
+      with open(video_path, 'wb') as video_file:
+        video_file.write(b'video fixture')
+      with open(subtitle_path, 'wb') as subtitle_file:
+        subtitle_file.write(b'subtitle fixture')
+
+      with (
+        patch(
+          'extract_subs.find_subtitle_streams',
+          return_value=[(2, 'subrip', None)],
+        ) as find_streams,
+        patch('extract_subs.extract_subtitles') as extract,
+      ):
+        process_file(video_path)
+
+      find_streams.assert_called_once_with(video_path, 'eng')
+      extract.assert_not_called()
+
   def test_process_directory_skips_tmp_directories(self):
     dir_path = os.path.join(
       tempfile.gettempdir(),

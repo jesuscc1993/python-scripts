@@ -45,9 +45,16 @@ def process_file(
     logger.warn(f'Skipping "{file_name}". No {LANGUAGE} subtitles found.\n')
     return
 
-  dir_path = os.path.dirname(file_path)
-  in_place_output_path = dir_path
-  in_folder_output_path = os.path.join(dir_path, SUBTITLES_PATH)
+  in_place_output_path = os.path.dirname(file_path)
+  in_folder_output_path = os.path.join(in_place_output_path, SUBTITLES_PATH)
+
+  if any(
+    os.path.exists(os.path.join(path, f'{name}{subtitle_ext}'))
+    for path in [in_place_output_path, in_folder_output_path]
+    for subtitle_ext in SUBTITLE_EXTS_BY_CODEC.values()
+  ):
+    logger.trace(f'Skipping "{file_name}". Subtitles file already exists.\n')
+    return
 
   if SETTINGS['extract_to_folder']:
     output_path = in_folder_output_path
