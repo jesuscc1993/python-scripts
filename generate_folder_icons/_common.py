@@ -61,33 +61,36 @@ def process_folder(
   folder_path: str,
   image_filenames: list[str],
 ):
-  image_path = None
   ico_path = os.path.join(folder_path, ICO_FILENAME)
+  ini_path = os.path.join(folder_path, DESKTOP_INI_FILENAME)
   ico_exists = os.path.exists(ico_path)
+  ini_exists = os.path.exists(ini_path)
 
-  skipped = False
+  image_path = None
+
   for image_filename in image_filenames:
     potential_path = os.path.join(folder_path, image_filename)
-    if os.path.exists(potential_path):
-      if not ico_exists or is_file_newer_than(potential_path, ico_path):
-        image_path = potential_path
-      else:
-        skipped = True
+    if os.path.exists(potential_path) and (
+      not ico_exists or is_file_newer_than(potential_path, ico_path)
+    ):
+      image_path = potential_path
       break
 
   if image_path:
     image_to_ico(image_path, ico_path)
-    set_folder_icon(folder_path, ICO_FILENAME)
-  elif skipped:
+  elif ico_exists:
     tqdm.write(
       logger.format_warn(
-        f'No image found in "{folder_path}" is newer than the icon.'
+        f'Could not find a suitable image in "{folder_path}" that is newer than the existing icon.'
       )
     )
   else:
     tqdm.write(
-      logger.format_warn(f'No suitable image found in "{folder_path}".')
+      logger.format_warn(f'Could not find a suitable image in "{folder_path}".')
     )
+
+  if image_path or (ico_exists and not ini_exists):
+    set_folder_icon(folder_path, ICO_FILENAME)
 
 
 def is_file_newer_than(
