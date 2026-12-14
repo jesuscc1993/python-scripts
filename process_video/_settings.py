@@ -18,7 +18,7 @@ SETTINGS = {
   'replace_foreground_color': True,
   'replace_outline_color': False,
   'force_background_color': True,
-  'force_font': True,
+  'force_font': False,
   'force_foreground_color': False,
   'force_outline_color': False,
   'force_outline_thickness_and_shadow_offset': True,
