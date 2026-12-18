@@ -34,7 +34,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'replace_foreground_color': True,
         'force_outline_color': False,
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -50,7 +50,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'replace_foreground_color': False,
         'force_outline_color': False,
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -66,7 +66,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'force_outline_color': False,
         'force_foreground_color': False,
         'force_outline_thickness_and_shadow_offset': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -89,7 +89,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'preferred_outline_color': '000000',
         'force_outline_color': False,
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -110,7 +110,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'preferred_background_color': 'AABBCC',
         'force_outline_color': False,
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -131,7 +131,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'preferred_background_color': 'AABBCC',
         'force_outline_color': False,
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -152,7 +152,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'preferred_background_color': 'AABBCCFF',
         'force_outline_color': False,
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -170,10 +170,10 @@ class TestPostProcessAssFile(unittest.TestCase):
         'replace_foreground_color': False,
         'replace_outline_color': False,
         'replace_background_color': False,
-        'replace_font': True,
-        'lookup_fonts': ['Arial'],
-        'preferred_font': 'Quicksand',
-        'force_font': False,
+        'replace_font_family': True,
+        'lookup_font_families': ['Arial'],
+        'preferred_font_family': 'Quicksand',
+        'force_font_family': False,
         'force_outline_color': False,
         'force_foreground_color': False,
       },
@@ -194,7 +194,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'replace_foreground_color': False,
         'force_outline_color': True,
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -214,7 +214,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'replace_foreground_color': False,
         'force_outline_color': False,
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -242,7 +242,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'preferred_outline_thickness': '2',
         'preferred_shadow_offset': '4',
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -267,7 +267,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'force_outline_color': False,
         'force_outline_thickness_and_shadow_offset': False,
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -290,7 +290,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'preferred_outline_thickness': '2',
         'preferred_shadow_offset': '4',
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -311,7 +311,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'replace_foreground_color': False,
         'force_outline_color': False,
         'force_foreground_color': True,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -328,7 +328,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'replace_foreground_color': False,
         'force_outline_color': False,
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -343,7 +343,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'force_outline_color': True,
         'force_foreground_color': True,
         'force_outline_thickness_and_shadow_offset': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -360,8 +360,8 @@ class TestPostProcessAssFile(unittest.TestCase):
         'replace_foreground_color': False,
         'force_outline_color': False,
         'force_foreground_color': False,
-        'force_font': True,
-        'preferred_font': 'Quicksand SemiBold',
+        'force_font_family': True,
+        'preferred_font_family': 'Quicksand SemiBold',
       },
     ):
       result = process(post_process_ass_subtitles, content)
@@ -378,7 +378,7 @@ class TestPostProcessAssFile(unittest.TestCase):
         'replace_foreground_color': False,
         'force_outline_color': False,
         'force_foreground_color': False,
-        'force_font': False,
+        'force_font_family': False,
       },
     ):
       result = process(post_process_ass_subtitles, content)

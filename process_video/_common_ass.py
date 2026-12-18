@@ -112,15 +112,15 @@ def post_process_ass_subtitles(
       content,
     )
 
-  if SETTINGS['replace_font']:
+  if SETTINGS['replace_font_family']:
     content = re.sub(
       ASS_STYLE_LINE_PATTERN,
       partial(
         replace_ass_style_field,
         field_indices=field_indices,
         field_name=ASS_STYLE_FONTNAME_FIELD,
-        replacement_value=SETTINGS['preferred_font'],
-        lookup_values=SETTINGS['lookup_fonts'],
+        replacement_value=SETTINGS['preferred_font_family'],
+        lookup_values=SETTINGS['lookup_font_families'],
       ),
       content,
     )
@@ -148,14 +148,14 @@ def post_process_ass_subtitles(
     )
     content = set_scaled_border_and_shadow_off(content)
 
-  if SETTINGS['force_font']:
+  if SETTINGS['force_font_family']:
     content = re.sub(
       ASS_STYLE_LINE_PATTERN,
       partial(
         replace_ass_style_field,
         field_indices=field_indices,
         field_name=ASS_STYLE_FONTNAME_FIELD,
-        replacement_value=SETTINGS['preferred_font'],
+        replacement_value=SETTINGS['preferred_font_family'],
       ),
       content,
     )

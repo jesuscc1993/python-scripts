@@ -19,7 +19,7 @@ def post_process_html_subtitles(
     and not SETTINGS['strip_settings']['color']
   ):
     content = replace_html_foreground_color(content)
-  if SETTINGS['force_font'] and not SETTINGS['strip_settings']['fonts']:
+  if SETTINGS['force_font_family'] and not SETTINGS['strip_settings']['fonts']:
     content = force_html_font(content)
 
   write_text_file(file_path, content, ENCODING)
@@ -55,11 +55,11 @@ def force_html_font(
     if re.search(r'\bface=["\'][^"\']*["\']', tag, flags=re.IGNORECASE):
       return re.sub(
         r'face=["\'][^"\']*["\']',
-        f'face="{SETTINGS["preferred_font"]}"',
+        f'face="{SETTINGS["preferred_font_family"]}"',
         tag,
         flags=re.IGNORECASE,
       )
-    return tag[:-1] + f' face="{SETTINGS["preferred_font"]}">'
+    return tag[:-1] + f' face="{SETTINGS["preferred_font_family"]}">'
 
   return re.sub(
     r'<font\b[^>]*>', replace_face_attribute, content, flags=re.IGNORECASE

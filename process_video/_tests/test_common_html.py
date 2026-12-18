@@ -118,12 +118,12 @@ class TestStripAttribute(unittest.TestCase):
 
 class TestForceHtmlFont(unittest.TestCase):
   def test_replaces_existing_face_attribute(self):
-    with patch.dict(SETTINGS, {'preferred_font': 'Quicksand SemiBold'}):
+    with patch.dict(SETTINGS, {'preferred_font_family': 'Quicksand SemiBold'}):
       result = force_html_font('<font face="Arial">Hi</font>')
     self.assertEqual(result, '<font face="Quicksand SemiBold">Hi</font>')
 
   def test_inserts_face_attribute_when_missing(self):
-    with patch.dict(SETTINGS, {'preferred_font': 'Quicksand SemiBold'}):
+    with patch.dict(SETTINGS, {'preferred_font_family': 'Quicksand SemiBold'}):
       result = force_html_font('<font color="red">Hi</font>')
     self.assertEqual(
       result, '<font color="red" face="Quicksand SemiBold">Hi</font>'
@@ -144,7 +144,11 @@ class TestPostProcessHtmlSubtitles(unittest.TestCase):
   def test_forces_font_when_fonts_setting_disabled(self):
     with (
       patch.dict(
-        SETTINGS, {'force_font': True, 'preferred_font': 'Quicksand SemiBold'}
+        SETTINGS,
+        {
+          'force_font_family': True,
+          'preferred_font_family': 'Quicksand SemiBold',
+        },
       ),
       patch.dict(
         SETTINGS['strip_settings'], {'enabled': False, 'fonts': False}
@@ -158,7 +162,11 @@ class TestPostProcessHtmlSubtitles(unittest.TestCase):
   def test_does_not_force_font_when_fonts_setting_enabled(self):
     with (
       patch.dict(
-        SETTINGS, {'force_font': True, 'preferred_font': 'Quicksand SemiBold'}
+        SETTINGS,
+        {
+          'force_font_family': True,
+          'preferred_font_family': 'Quicksand SemiBold',
+        },
       ),
       patch.dict(SETTINGS['strip_settings'], {'enabled': False, 'fonts': True}),
     ):
