@@ -137,6 +137,27 @@ class TestPostProcessAssFile(unittest.TestCase):
       result = process(post_process_ass_subtitles, content)
     self.assertIn('&H00445566,&H00CCBBAA', result)
 
+  def test_forces_background_color_when_style_color_has_no_alpha(self):
+    content = (
+      'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n'
+      'Style: Default,Arial,20,&HFFFFFF,&H0000FF,&H665544,&H332211,0,0,0,0,100,100,0,0,1,2,1,8,10,10,20,1\n'
+    )
+    with patch.dict(
+      SETTINGS,
+      {
+        'replace_foreground_color': False,
+        'replace_outline_color': False,
+        'replace_background_color': False,
+        'force_background_color': True,
+        'preferred_background_color': 'AABBCCFF',
+        'force_outline_color': False,
+        'force_foreground_color': False,
+        'force_font': False,
+      },
+    ):
+      result = process(post_process_ass_subtitles, content)
+    self.assertIn('&H665544,&H00CCBBAA', result)
+
   def test_replaces_font_only_for_lookup_values(self):
     content = (
       'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n'

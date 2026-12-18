@@ -263,7 +263,7 @@ def replace_ass_style_colour(
       return match.group(0)
     if len(replacement_color) == 8:
       fields[field_index] = re.sub(
-        rf'(?<=&H){HEX_DIGIT_PATTERN}{{8}}',
+        rf'(?<=&H)(?:{HEX_DIGIT_PATTERN}{{2}}){{3,4}}',
         replacement_color,
         fields[field_index],
       )
