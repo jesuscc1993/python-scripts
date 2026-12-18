@@ -75,6 +75,28 @@ class TestPostProcessAssFile(unittest.TestCase):
       r'Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,{\c&H0055FFFF&}foo{\c&H0055FFFF&}bar',
     )
 
+  def test_replaces_secondary_style_color_with_foreground_settings(self):
+    content = (
+      'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour\n'
+      'Style: Default,Arial,20,&H00112233,&H000000FF,&H00445566,&H00000000\n'
+    )
+    with patch.dict(
+      SETTINGS,
+      {
+        'replace_foreground_color': True,
+        'lookup_foreground_colors': ['FF0000FF'],
+        'preferred_foreground_color': 'FFFF55FF',
+        'force_foreground_color': False,
+        'force_outline_color': False,
+        'force_background_color': False,
+        'force_outline_thickness_and_shadow_offset': False,
+        'replace_font_family': False,
+        'force_font_family': False,
+      },
+    ):
+      result = process(post_process_ass_subtitles, content)
+    self.assertIn('&H00112233,&H0055FFFF', result)
+
   def test_replaces_outline_color_when_enabled(self):
     content = (
       'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n'
@@ -315,7 +337,7 @@ class TestPostProcessAssFile(unittest.TestCase):
       },
     ):
       result = process(post_process_ass_subtitles, content)
-    self.assertIn('&H0055FFFF', result)
+    self.assertIn('&H0055FFFF,&H0055FFFF', result)
 
   def test_does_not_force_foreground_color_when_disabled(self):
     content = (

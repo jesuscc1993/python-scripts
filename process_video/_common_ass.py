@@ -11,6 +11,7 @@ from _constants import (
   ASS_STYLE_OUTLINE_COLOUR_FIELD,
   ASS_STYLE_OUTLINE_FIELD,
   ASS_STYLE_PRIMARY_COLOUR_FIELD,
+  ASS_STYLE_SECONDARY_COLOUR_FIELD,
   ASS_STYLE_SHADOW_FIELD,
   ENCODING,
   HEX_COLOUR_VALUE_PATTERN,
@@ -76,16 +77,22 @@ def post_process_ass_subtitles(
     )
 
   if SETTINGS['force_foreground_color']:
-    content = re.sub(
-      ASS_STYLE_LINE_PATTERN,
-      partial(
-        replace_ass_style_colour,
-        field_indices=field_indices,
-        field_name=ASS_STYLE_PRIMARY_COLOUR_FIELD,
-        replacement_color=rgba_to_bgra(SETTINGS['preferred_foreground_color']),
-      ),
-      content,
-    )
+    for field_name in (
+      ASS_STYLE_PRIMARY_COLOUR_FIELD,
+      ASS_STYLE_SECONDARY_COLOUR_FIELD,
+    ):
+      content = re.sub(
+        ASS_STYLE_LINE_PATTERN,
+        partial(
+          replace_ass_style_colour,
+          field_indices=field_indices,
+          field_name=field_name,
+          replacement_color=rgba_to_bgra(
+            SETTINGS['preferred_foreground_color']
+          ),
+        ),
+        content,
+      )
 
   if SETTINGS['force_outline_color']:
     content = re.sub(
