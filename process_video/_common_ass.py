@@ -35,6 +35,7 @@ def post_process_ass_subtitles(
   file_path: str,
 ):
   content = read_text_file(file_path, ENCODING)
+  content = content.replace(' \\N', '\\N')
 
   if SETTINGS['replace_foreground_color']:
     for lookup_foreground_color in SETTINGS['lookup_foreground_colors']:
