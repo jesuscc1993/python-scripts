@@ -5,8 +5,6 @@ from mtprompt import Prompt
 from mtvalidation import DataType, parse_arg
 
 from _common import (
-  add_missing_spaces_to_subs_file,
-  fix_invalid_chars_in_subs_file,
   post_process_subs_file,
 )
 from _constants import SUBTITLE_EXTS
@@ -39,9 +37,6 @@ def process_file(
 
   dest_file_path = file_path
   post_process_subs_file(dest_file_path, ext)
-
-  add_missing_spaces_to_subs_file(dest_file_path)
-  fix_invalid_chars_in_subs_file(dest_file_path)
   logger.success(f'Processed "{file_name}" subtitles file.')
 
 

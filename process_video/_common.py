@@ -36,8 +36,11 @@ def post_process_subs_file(
 ):
   if ext in SUBTITLE_EXTS_WITH_HTML_TAGS:
     post_process_html_subtitles(file_path)
+    add_missing_spaces_to_subs_file(file_path)
   elif ext in ASS_SUBTITLE_EXTS:
     post_process_ass_subtitles(file_path)
+
+  fix_invalid_chars_in_subs_file(file_path)
 
 
 def get_ext(
