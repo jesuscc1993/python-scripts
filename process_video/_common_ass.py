@@ -37,7 +37,10 @@ def post_process_ass_subtitles(
   content = read_text_file(file_path, ENCODING)
   content = content.replace(' \\N', '\\N')
 
-  if SETTINGS['replace_foreground_color']:
+  if (
+    SETTINGS['replace_foreground_color']
+    and not SETTINGS['force_foreground_color']
+  ):
     for lookup_foreground_color in SETTINGS['lookup_foreground_colors']:
       preferred_foreground_color = SETTINGS['preferred_foreground_color']
       content = re.sub(
@@ -51,7 +54,7 @@ def post_process_ass_subtitles(
 
   field_indices = build_ass_style_field_indices(content)
 
-  if SETTINGS['replace_outline_color']:
+  if SETTINGS['replace_outline_color'] and not SETTINGS['force_outline_color']:
     content = re.sub(
       ASS_STYLE_LINE_PATTERN,
       partial(
@@ -64,7 +67,10 @@ def post_process_ass_subtitles(
       content,
     )
 
-  if SETTINGS['replace_background_color']:
+  if (
+    SETTINGS['replace_background_color']
+    and not SETTINGS['force_background_color']
+  ):
     content = re.sub(
       ASS_STYLE_LINE_PATTERN,
       partial(
@@ -73,6 +79,19 @@ def post_process_ass_subtitles(
         field_name=ASS_STYLE_BACK_COLOUR_FIELD,
         replacement_color=rgba_to_bgra(SETTINGS['preferred_background_color']),
         lookup_colors=SETTINGS['lookup_background_colors'],
+      ),
+      content,
+    )
+
+  if SETTINGS['replace_font_family'] and not SETTINGS['force_font_family']:
+    content = re.sub(
+      ASS_STYLE_LINE_PATTERN,
+      partial(
+        replace_ass_style_field,
+        field_indices=field_indices,
+        field_name=ASS_STYLE_FONTNAME_FIELD,
+        replacement_value=SETTINGS['preferred_font_family'],
+        lookup_values=SETTINGS['lookup_font_families'],
       ),
       content,
     )
@@ -116,19 +135,6 @@ def post_process_ass_subtitles(
         field_indices=field_indices,
         field_name=ASS_STYLE_BACK_COLOUR_FIELD,
         replacement_color=rgba_to_bgra(SETTINGS['preferred_background_color']),
-      ),
-      content,
-    )
-
-  if SETTINGS['replace_font_family']:
-    content = re.sub(
-      ASS_STYLE_LINE_PATTERN,
-      partial(
-        replace_ass_style_field,
-        field_indices=field_indices,
-        field_name=ASS_STYLE_FONTNAME_FIELD,
-        replacement_value=SETTINGS['preferred_font_family'],
-        lookup_values=SETTINGS['lookup_font_families'],
       ),
       content,
     )
