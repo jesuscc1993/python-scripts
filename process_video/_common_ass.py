@@ -37,64 +37,7 @@ def post_process_ass_subtitles(
   content = read_text_file(file_path, ENCODING)
   content = content.replace(' \\N', '\\N')
 
-  if (
-    SETTINGS['replace_foreground_color']
-    and not SETTINGS['force_foreground_color']
-  ):
-    for lookup_foreground_color in SETTINGS['lookup_foreground_colors']:
-      preferred_foreground_color = SETTINGS['preferred_foreground_color']
-      content = re.sub(
-        rf'&H({HEX_DIGIT_PATTERN}{{0,2}}){lookup_foreground_color[4:6]}{lookup_foreground_color[2:4]}{lookup_foreground_color[0:2]}',
-        lambda match, preferred_foreground_color=preferred_foreground_color: (
-          f'&H{match.group(1) if len(preferred_foreground_color) == 6 else ""}{rgba_to_bgra(preferred_foreground_color)}'
-        ),
-        content,
-        flags=re.IGNORECASE,
-      )
-
   field_indices = build_ass_style_field_indices(content)
-
-  if SETTINGS['replace_outline_color'] and not SETTINGS['force_outline_color']:
-    content = re.sub(
-      ASS_STYLE_LINE_PATTERN,
-      partial(
-        replace_ass_style_colour,
-        field_indices=field_indices,
-        field_name=ASS_STYLE_OUTLINE_COLOUR_FIELD,
-        replacement_color=rgba_to_bgra(SETTINGS['preferred_outline_color']),
-        lookup_colors=SETTINGS['lookup_outline_colors'],
-      ),
-      content,
-    )
-
-  if (
-    SETTINGS['replace_background_color']
-    and not SETTINGS['force_background_color']
-  ):
-    content = re.sub(
-      ASS_STYLE_LINE_PATTERN,
-      partial(
-        replace_ass_style_colour,
-        field_indices=field_indices,
-        field_name=ASS_STYLE_BACK_COLOUR_FIELD,
-        replacement_color=rgba_to_bgra(SETTINGS['preferred_background_color']),
-        lookup_colors=SETTINGS['lookup_background_colors'],
-      ),
-      content,
-    )
-
-  if SETTINGS['replace_font_family'] and not SETTINGS['force_font_family']:
-    content = re.sub(
-      ASS_STYLE_LINE_PATTERN,
-      partial(
-        replace_ass_style_field,
-        field_indices=field_indices,
-        field_name=ASS_STYLE_FONTNAME_FIELD,
-        replacement_value=SETTINGS['preferred_font_family'],
-        lookup_values=SETTINGS['lookup_font_families'],
-      ),
-      content,
-    )
 
   if SETTINGS['force_foreground_color']:
     for field_name in (
@@ -114,6 +57,18 @@ def post_process_ass_subtitles(
         content,
       )
 
+  elif SETTINGS['replace_foreground_color']:
+    for lookup_foreground_color in SETTINGS['lookup_foreground_colors']:
+      preferred_foreground_color = SETTINGS['preferred_foreground_color']
+      content = re.sub(
+        rf'&H({HEX_DIGIT_PATTERN}{{0,2}}){lookup_foreground_color[4:6]}{lookup_foreground_color[2:4]}{lookup_foreground_color[0:2]}',
+        lambda match, preferred_foreground_color=preferred_foreground_color: (
+          f'&H{match.group(1) if len(preferred_foreground_color) == 6 else ""}{rgba_to_bgra(preferred_foreground_color)}'
+        ),
+        content,
+        flags=re.IGNORECASE,
+      )
+
   if SETTINGS['force_outline_color']:
     content = re.sub(
       ASS_STYLE_LINE_PATTERN,
@@ -127,6 +82,19 @@ def post_process_ass_subtitles(
       content,
     )
 
+  elif SETTINGS['replace_outline_color']:
+    content = re.sub(
+      ASS_STYLE_LINE_PATTERN,
+      partial(
+        replace_ass_style_colour,
+        field_indices=field_indices,
+        field_name=ASS_STYLE_OUTLINE_COLOUR_FIELD,
+        replacement_color=rgba_to_bgra(SETTINGS['preferred_outline_color']),
+        lookup_colors=SETTINGS['lookup_outline_colors'],
+      ),
+      content,
+    )
+
   if SETTINGS['force_background_color']:
     content = re.sub(
       ASS_STYLE_LINE_PATTERN,
@@ -135,6 +103,44 @@ def post_process_ass_subtitles(
         field_indices=field_indices,
         field_name=ASS_STYLE_BACK_COLOUR_FIELD,
         replacement_color=rgba_to_bgra(SETTINGS['preferred_background_color']),
+      ),
+      content,
+    )
+
+  elif SETTINGS['replace_background_color']:
+    content = re.sub(
+      ASS_STYLE_LINE_PATTERN,
+      partial(
+        replace_ass_style_colour,
+        field_indices=field_indices,
+        field_name=ASS_STYLE_BACK_COLOUR_FIELD,
+        replacement_color=rgba_to_bgra(SETTINGS['preferred_background_color']),
+        lookup_colors=SETTINGS['lookup_background_colors'],
+      ),
+      content,
+    )
+
+  if SETTINGS['force_font_family']:
+    content = re.sub(
+      ASS_STYLE_LINE_PATTERN,
+      partial(
+        replace_ass_style_field,
+        field_indices=field_indices,
+        field_name=ASS_STYLE_FONTNAME_FIELD,
+        replacement_value=SETTINGS['preferred_font_family'],
+      ),
+      content,
+    )
+
+  elif SETTINGS['replace_font_family']:
+    content = re.sub(
+      ASS_STYLE_LINE_PATTERN,
+      partial(
+        replace_ass_style_field,
+        field_indices=field_indices,
+        field_name=ASS_STYLE_FONTNAME_FIELD,
+        replacement_value=SETTINGS['preferred_font_family'],
+        lookup_values=SETTINGS['lookup_font_families'],
       ),
       content,
     )
@@ -161,18 +167,6 @@ def post_process_ass_subtitles(
       content,
     )
     content = set_scaled_border_and_shadow_off(content)
-
-  if SETTINGS['force_font_family']:
-    content = re.sub(
-      ASS_STYLE_LINE_PATTERN,
-      partial(
-        replace_ass_style_field,
-        field_indices=field_indices,
-        field_name=ASS_STYLE_FONTNAME_FIELD,
-        replacement_value=SETTINGS['preferred_font_family'],
-      ),
-      content,
-    )
 
   write_text_file(file_path, content, ENCODING)
 
