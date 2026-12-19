@@ -145,7 +145,7 @@ def post_process_ass_subtitles(
       content,
     )
 
-  if SETTINGS['force_outline_thickness_and_shadow_offset']:
+  if SETTINGS['force_outline_thickness']:
     content = re.sub(
       ASS_STYLE_LINE_PATTERN,
       partial(
@@ -156,6 +156,8 @@ def post_process_ass_subtitles(
       ),
       content,
     )
+
+  if SETTINGS['force_shadow_offset']:
     content = re.sub(
       ASS_STYLE_LINE_PATTERN,
       partial(
@@ -166,12 +168,14 @@ def post_process_ass_subtitles(
       ),
       content,
     )
-    content = set_scaled_border_and_shadow_off(content)
+
+  if SETTINGS['force_outline_thickness'] or SETTINGS['force_shadow_offset']:
+    content = set_scaled_border_and_shadow(content)
 
   write_text_file(file_path, content, ENCODING)
 
 
-def set_scaled_border_and_shadow_off(
+def set_scaled_border_and_shadow(
   content: str,
 ):
   lines = content.splitlines(keepends=True)
