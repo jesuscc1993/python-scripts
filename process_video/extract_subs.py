@@ -42,7 +42,7 @@ def process_file(
 
   subtitle_streams = find_subtitle_streams(file_path, LANGUAGE.lower())
   if not subtitle_streams:
-    logger.warn(f'Skipping "{file_name}". No {LANGUAGE} subtitles found.\n')
+    logger.warn(f'Skipping "{file_name}". No {LANGUAGE} subtitles found.')
     return
 
   in_place_output_path = os.path.dirname(file_path)
@@ -53,7 +53,7 @@ def process_file(
     for path in [in_place_output_path, in_folder_output_path]
     for subtitle_ext in SUBTITLE_EXTS_BY_CODEC.values()
   ):
-    logger.trace(f'Skipping "{file_name}". Subtitles file already exists.\n')
+    logger.trace(f'Skipping "{file_name}". Subtitles file already exists.')
     return
 
   if SETTINGS['extract_to_folder']:
@@ -87,7 +87,7 @@ def process_file(
       for path in [in_place_output_path, in_folder_output_path]
     ):
       logger.trace(
-        f'Skipping "{subtitles_file_name}". Subtitles file already exists.\n'
+        f'Skipping "{subtitles_file_name}". Subtitles file already exists.'
       )
       continue
 
@@ -122,10 +122,13 @@ def extract_subtitles(
   subtitle_ext: str,
 ):
   no_subs_found_message = (
-    f'Skipping "{file_name}". No {LANGUAGE} subtitles found.\n'
+    f'Skipping "{file_name}". No {LANGUAGE} subtitles found.'
   )
 
-  logger.log(f'Extracting {LANGUAGE} subtitles for "{file_name}"...')
+  logger.log(
+    f'Extracting {LANGUAGE} subtitles for "{file_name}"...',
+    prefix_newline=True,
+  )
   cmd = [
     'ffmpeg',
     '-y',
@@ -148,12 +151,12 @@ def extract_subtitles(
   if os.path.exists(dest_file_path):
     if os.path.getsize(dest_file_path) == 0:
       os.remove(dest_file_path)
-      logger.warn(no_subs_found_message)
+      logger.warn(f'{no_subs_found_message}\n')
     else:
       post_process_subs_file(dest_file_path, subtitle_ext)
       logger.success(f'Extracted "{dest_file_path}".\n')
   else:
-    logger.warn(no_subs_found_message)
+    logger.warn(f'{no_subs_found_message}\n')
 
 
 def find_subtitle_streams(
