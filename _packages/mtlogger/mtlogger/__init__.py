@@ -1,5 +1,6 @@
 import os
 import sys
+import traceback
 
 from colorama import init, Fore
 from enum import Enum
@@ -125,6 +126,7 @@ class Logger:
 
   # other functions
   def unhandled_error(self, msg='', **kwargs: Unpack[LogOptions]):
+    traceback.print_exc()
     self.print(
       LogLevel.ERROR,
       self.format_error(f'Unhandled error: {msg}'),
