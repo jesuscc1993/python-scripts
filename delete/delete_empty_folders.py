@@ -1,4 +1,5 @@
 import os
+import stat
 
 from mtlogger import logger
 from mtprompt import Prompt
@@ -17,15 +18,15 @@ def delete_empty_folders(
 ):
   none_deleted = True
 
-  for root, dirs, _ in os.walk(parent_folder_path, topdown=False):
-    for dir_name in dirs:
-      dir_path = os.path.join(root, dir_name)
+  for root, dirs, files in os.walk(parent_folder_path, topdown=False):
+    if not dirs and not files:
       try:
-        os.rmdir(dir_path)
+        os.chmod(root, stat.S_IWRITE | stat.S_IREAD | stat.S_IEXEC)
+        os.rmdir(root)
         none_deleted = False
-        logger.log(f'Deleted empty folder: "{dir_path}"')
+        logger.log(f'Deleted empty folder: "{root}"')
       except OSError:
-        pass
+        continue
 
   if none_deleted:
     logger.log('No empty folders were found.')
