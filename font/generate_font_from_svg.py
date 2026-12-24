@@ -17,7 +17,12 @@ def main():
   if parent_path is None:
     parent_path = Prompt.dir('Enter the folder path containing your SVG files')
 
+  json_path = parse_arg(2, DataType.FILE)
+  if json_path is None:
+    json_path = Prompt.file('Enter the path to your config JSON file')
+
   parent_path = Path(parent_path)
+  json_path = Path(json_path)
   glyphs = get_glyphs(parent_path)
   (
     font_em,
@@ -26,8 +31,8 @@ def main():
     bearing,
     space_width,
     snap,
-  ) = get_font_metrics(parent_path)
-  kerning = get_kerning(parent_path)
+  ) = get_font_metrics(json_path)
+  kerning = get_kerning(json_path)
   font_name = parent_path.name or 'GeneratedFont'
   output_path = parent_path / f'{font_name}.ttf'
 
@@ -47,14 +52,13 @@ def main():
 
 
 def get_font_metrics(
-  parent_path: Path,
+  json_path: Path,
 ) -> tuple[int, int, int, int, int, int | None]:
-  config_path = parent_path / 'config.json'
-  with config_path.open(encoding='utf-8') as config_file:
+  with json_path.open(encoding='utf-8') as config_file:
     config = json.load(config_file)
 
   if not isinstance(config, dict):
-    raise TypeError('"config.json" must contain a JSON object.')
+    raise TypeError('Config JSON must contain an object.')
 
   font_em = config.get('em')
   font_ascent = config.get('ascent')
@@ -68,13 +72,13 @@ def get_font_metrics(
     for value in metrics
   ):
     raise ValueError(
-      '"config.json" must contain positive integer "em", "ascent", and '
+      'Config JSON must contain positive integer "em", "ascent", and '
       '"descent" values.'
     )
 
   if isinstance(bearing, bool) or not isinstance(bearing, int) or bearing < 0:
     raise ValueError(
-      '"config.json" must contain a non-negative integer "bearing".'
+      'Config JSON must contain a non-negative integer "bearing".'
     )
 
   if (
@@ -83,46 +87,41 @@ def get_font_metrics(
     or space_width <= 0
   ):
     raise ValueError(
-      '"config.json" must contain a positive integer "space_width".'
+      'Config JSON must contain a positive integer "space_width".'
     )
 
   if snap is not None and (
     isinstance(snap, bool) or not isinstance(snap, int) or snap <= 0
   ):
     raise ValueError(
-      '"config.json" "snap" must be a positive integer when provided.'
-    )
-
-  if font_ascent + font_descent != font_em:
-    raise ValueError(
-      '"config.json" values must satisfy "ascent" + "descent" = "em".'
+      'Config JSON "snap" must be a positive integer when provided.'
     )
 
   return font_em, font_ascent, font_descent, bearing, space_width, snap
 
 
-def get_kerning(parent_path: Path) -> dict[str, int]:
-  config_path = parent_path / 'config.json'
-  with config_path.open(encoding='utf-8') as config_file:
+def get_kerning(json_path: Path) -> dict[str, int]:
+  with json_path.open(encoding='utf-8') as config_file:
     config = json.load(config_file)
 
   if not isinstance(config, dict):
-    raise TypeError('"config.json" must contain a JSON object.')
+    raise TypeError('Config JSON must contain an object.')
 
   kerning = config.get('kerning', {})
   if not isinstance(kerning, dict):
-    raise TypeError('"config.json" "kerning" must be an object.')
+    raise TypeError('Config JSON "kerning" must be an object.')
 
-  for pair, adjustment in kerning.items():
-    if not isinstance(pair, str):
-      raise TypeError('"config.json" "kerning" keys must be strings.')
-    if len(pair) != 2:
+  for key, adjustment in kerning.items():
+    if not isinstance(key, str):
+      raise TypeError('Config JSON "kerning" keys must be strings.')
+    if len(key) not in (1, 2):
       raise ValueError(
-        '"config.json" "kerning" keys must be two-character glyph pairs.'
+        'Config JSON "kerning" keys must be one character or a '
+        'two-character glyph pair.'
       )
     if isinstance(adjustment, bool) or not isinstance(adjustment, int):
       raise TypeError(
-        '"config.json" "kerning" values must be integer adjustments.'
+        'Config JSON "kerning" values must be integer adjustments.'
       )
 
   return kerning
@@ -206,8 +205,8 @@ half_bearing = {int(bearing / 2)}
 space_width = {space_width}
 
 font = fontforge.font()
-font.ascent = {font_ascent} + half_bearing
-font.descent = {font_descent} + half_bearing
+font.ascent = {font_ascent}
+font.descent = {font_descent}
 font.em = {font_em}
 font.encoding = 'UnicodeFull'
 font.familyname = {font_name!r}
@@ -238,7 +237,14 @@ space = font.createChar(32, 'space')
 space.width = space_width
 
 kerning = {kerning or {}!r}
-if kerning:
+for character, adjustment in kerning.items():
+  if len(character) == 1:
+    font[ord(character)].width += adjustment
+
+pair_kerning = {{
+  pair: adjustment for pair, adjustment in kerning.items() if len(pair) == 2
+}}
+if pair_kerning:
   font.addLookup(
     'pair_kerning',
     'gpos_pair',
@@ -246,7 +252,7 @@ if kerning:
     (('kern', (('latn', ('dflt',)),)),),
   )
   font.addLookupSubtable('pair_kerning', 'pair_kerning_subtable')
-  for pair, adjustment in kerning.items():
+  for pair, adjustment in pair_kerning.items():
     left_glyph = font[ord(pair[0])]
     right_glyph = font[ord(pair[1])]
     left_glyph.addPosSub(
