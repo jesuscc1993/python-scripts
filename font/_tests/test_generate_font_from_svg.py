@@ -1,0 +1,123 @@
+import os
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+from generate_font_from_svg import (
+  generate_font,
+  get_font_metrics,
+  get_glyphs,
+)
+
+
+class TestGetGlyphs(unittest.TestCase):
+  def setUp(self):
+    self.parent_path = Path(tempfile.mkdtemp())
+
+  def tearDown(self):
+    for path in self.parent_path.iterdir():
+      path.unlink()
+    self.parent_path.rmdir()
+
+  def test_prefix_selects_lowercase_or_uppercase_character(self):
+    (self.parent_path / 'lowercase_a.svg').touch()
+    (self.parent_path / 'uppercase_a.svg').touch()
+
+    glyphs = get_glyphs(self.parent_path)
+
+    self.assertEqual(
+      [(codepoint, name) for codepoint, name, _ in glyphs],
+      [(ord('a'), 'a'), (ord('A'), 'A')],
+    )
+
+  def test_ignores_svg_files_without_a_case_prefix(self):
+    (self.parent_path / 'icon.svg').touch()
+
+    with (
+      patch('generate_font_from_svg.logger.warn') as warning,
+      self.assertRaisesRegex(ValueError, 'No SVG files'),
+    ):
+      get_glyphs(self.parent_path)
+
+    warning.assert_called_once_with(
+      'Skipping "icon.svg": expected '
+      '"lowercase_<letter>.svg" or "uppercase_<letter>.svg".'
+    )
+
+  def test_warns_and_continues_past_invalid_svg_names(self):
+    (self.parent_path / 'uppercase_ab.svg').touch()
+    (self.parent_path / 'lowercase_a.svg').touch()
+
+    with patch('generate_font_from_svg.logger.warn') as warning:
+      glyphs = get_glyphs(self.parent_path)
+
+    self.assertEqual(
+      [(codepoint, name) for codepoint, name, _ in glyphs], [(97, 'a')]
+    )
+    warning.assert_called_once_with(
+      'Skipping "uppercase_ab.svg": expected '
+      '"lowercase_<letter>.svg" or "uppercase_<letter>.svg".'
+    )
+
+  def test_reads_font_metrics_from_config(self):
+    with (self.parent_path / 'config.json').open(
+      'w', encoding='utf-8'
+    ) as config:
+      json.dump(
+        {
+          'em': 1300,
+          'ascent': 900,
+          'descent': 400,
+          'letter_spacing': 100,
+        },
+        config,
+      )
+
+    self.assertEqual(get_font_metrics(self.parent_path), (1300, 900, 400, 100))
+
+  def test_rejects_font_metrics_that_do_not_sum_to_em(self):
+    with (self.parent_path / 'config.json').open(
+      'w', encoding='utf-8'
+    ) as config:
+      json.dump(
+        {
+          'em': 1000,
+          'ascent': 800,
+          'descent': 100,
+          'letter_spacing': 100,
+        },
+        config,
+      )
+
+    with self.assertRaisesRegex(ValueError, 'ascent.*descent.*em'):
+      get_font_metrics(self.parent_path)
+
+  def test_uses_configured_font_metrics_and_trims_svg_canvas(self):
+    glyphs = [(ord('a'), 'a', str(self.parent_path / 'lowercase_a.svg'))]
+    output_path = self.parent_path / 'font.ttf'
+
+    def run_fontforge(command, check, env):
+      script = Path(command[-1]).read_text(encoding='utf-8')
+      self.assertIn('font.em = 1300', script)
+      self.assertIn('font.ascent = 900', script)
+      self.assertIn('font.descent = 400', script)
+      self.assertNotIn('source_baseline', script)
+      self.assertIn('glyph.transform(psMat.translate(-left, 0))', script)
+      self.assertIn('glyph.right_side_bearing = 100', script)
+      self.assertIn('font.generate(', script)
+      self.assertTrue(check)
+      self.assertIsNone(env)
+
+    with (
+      patch('generate_font_from_svg.shutil.which', return_value='fontforge'),
+      patch('generate_font_from_svg.subprocess.run', side_effect=run_fontforge),
+    ):
+      generate_font(glyphs, output_path, 'TestFont', 1300, 900, 400, 100)
+
+
+if __name__ == '__main__':
+  unittest.main()
