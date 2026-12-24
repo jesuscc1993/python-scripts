@@ -72,12 +72,35 @@ class TestGetGlyphs(unittest.TestCase):
           'em': 1300,
           'ascent': 900,
           'descent': 400,
-          'letter_spacing': 100,
+          'bearing': 100,
+          'space_width': 600,
+          'snap': 100,
         },
         config,
       )
 
-    self.assertEqual(get_font_metrics(self.parent_path), (1300, 900, 400, 100))
+    self.assertEqual(
+      get_font_metrics(self.parent_path), (1300, 900, 400, 100, 600, 100)
+    )
+
+  def test_snap_is_optional(self):
+    with (self.parent_path / 'config.json').open(
+      'w', encoding='utf-8'
+    ) as config:
+      json.dump(
+        {
+          'em': 1300,
+          'ascent': 900,
+          'descent': 400,
+          'bearing': 100,
+          'space_width': 600,
+        },
+        config,
+      )
+
+    self.assertEqual(
+      get_font_metrics(self.parent_path), (1300, 900, 400, 100, 600, None)
+    )
 
   def test_rejects_font_metrics_that_do_not_sum_to_em(self):
     with (self.parent_path / 'config.json').open(
@@ -88,7 +111,9 @@ class TestGetGlyphs(unittest.TestCase):
           'em': 1000,
           'ascent': 800,
           'descent': 100,
-          'letter_spacing': 100,
+          'bearing': 100,
+          'space_width': 600,
+          'snap': 100,
         },
         config,
       )
@@ -106,8 +131,19 @@ class TestGetGlyphs(unittest.TestCase):
       self.assertIn('font.ascent = 900', script)
       self.assertIn('font.descent = 400', script)
       self.assertNotIn('source_baseline', script)
-      self.assertIn('glyph.transform(psMat.translate(-left, 0))', script)
-      self.assertIn('glyph.right_side_bearing = 100', script)
+      self.assertIn(
+        'glyph.transform(psMat.translate(-left + left_bearing, 0))',
+        script,
+      )
+      self.assertIn('glyph.left_side_bearing = left_bearing', script)
+      self.assertIn('glyph.right_side_bearing = right_bearing', script)
+      self.assertIn('snap = 100', script)
+      self.assertIn("space = font.createChar(32, 'space')", script)
+      self.assertIn('space.width = 600', script)
+      self.assertIn(
+        'glyph.width = int(math.ceil(glyph.width / snap)) * snap',
+        script,
+      )
       self.assertIn('font.generate(', script)
       self.assertTrue(check)
       self.assertIsNone(env)
@@ -116,7 +152,17 @@ class TestGetGlyphs(unittest.TestCase):
       patch('generate_font_from_svg.shutil.which', return_value='fontforge'),
       patch('generate_font_from_svg.subprocess.run', side_effect=run_fontforge),
     ):
-      generate_font(glyphs, output_path, 'TestFont', 1300, 900, 400, 100)
+      generate_font(
+        glyphs,
+        output_path,
+        'TestFont',
+        1300,
+        900,
+        400,
+        100,
+        600,
+        100,
+      )
 
 
 if __name__ == '__main__':

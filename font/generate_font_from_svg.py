@@ -19,9 +19,14 @@ def main():
 
   parent_path = Path(parent_path)
   glyphs = get_glyphs(parent_path)
-  font_em, font_ascent, font_descent, letter_spacing = get_font_metrics(
-    parent_path
-  )
+  (
+    font_em,
+    font_ascent,
+    font_descent,
+    bearing,
+    space_width,
+    snap,
+  ) = get_font_metrics(parent_path)
   font_name = parent_path.name or 'GeneratedFont'
   output_path = parent_path / f'{font_name}.ttf'
 
@@ -32,12 +37,16 @@ def main():
     font_em,
     font_ascent,
     font_descent,
-    letter_spacing,
+    bearing,
+    space_width,
+    snap,
   )
   logger.success(f'Generated "{output_path}".')
 
 
-def get_font_metrics(parent_path: Path) -> tuple[int, int, int, int]:
+def get_font_metrics(
+  parent_path: Path,
+) -> tuple[int, int, int, int, int, int | None]:
   config_path = parent_path / 'config.json'
   with config_path.open(encoding='utf-8') as config_file:
     config = json.load(config_file)
@@ -48,7 +57,9 @@ def get_font_metrics(parent_path: Path) -> tuple[int, int, int, int]:
   font_em = config.get('em')
   font_ascent = config.get('ascent')
   font_descent = config.get('descent')
-  letter_spacing = config.get('letter_spacing')
+  bearing = config.get('bearing')
+  space_width = config.get('space_width')
+  snap = config.get('snap')
   metrics = (font_em, font_ascent, font_descent)
   if any(
     isinstance(value, bool) or not isinstance(value, int) or value <= 0
@@ -59,13 +70,25 @@ def get_font_metrics(parent_path: Path) -> tuple[int, int, int, int]:
       '"descent" values.'
     )
 
+  if isinstance(bearing, bool) or not isinstance(bearing, int) or bearing < 0:
+    raise ValueError(
+      '"config.json" must contain a non-negative integer "bearing".'
+    )
+
   if (
-    isinstance(letter_spacing, bool)
-    or not isinstance(letter_spacing, int)
-    or letter_spacing < 0
+    isinstance(space_width, bool)
+    or not isinstance(space_width, int)
+    or space_width <= 0
   ):
     raise ValueError(
-      '"config.json" must contain a non-negative integer "letter_spacing".'
+      '"config.json" must contain a positive integer "space_width".'
+    )
+
+  if snap is not None and (
+    isinstance(snap, bool) or not isinstance(snap, int) or snap <= 0
+  ):
+    raise ValueError(
+      '"config.json" "snap" must be a positive integer when provided.'
     )
 
   if font_ascent + font_descent != font_em:
@@ -73,7 +96,7 @@ def get_font_metrics(parent_path: Path) -> tuple[int, int, int, int]:
       '"config.json" values must satisfy "ascent" + "descent" = "em".'
     )
 
-  return font_em, font_ascent, font_descent, letter_spacing
+  return font_em, font_ascent, font_descent, bearing, space_width, snap
 
 
 def get_glyphs(parent_path: Path):
@@ -127,12 +150,15 @@ def generate_font(
   font_em: int,
   font_ascent: int,
   font_descent: int,
-  letter_spacing: int,
+  bearing: int,
+  space_width: int,
+  snap: int | None,
 ):
   fontforge_command, environment = get_fontforge_command()
 
   postscript_name = re.sub(r'[^A-Za-z0-9-]', '', font_name) or 'GeneratedFont'
   font_forge_script = f"""import fontforge
+import math
 import psMat
 
 font = fontforge.font()
@@ -143,13 +169,22 @@ font.descent = {font_descent}
 font.familyname = {font_name!r}
 font.fullname = {font_name!r}
 font.fontname = {postscript_name!r}
+snap = {snap!r}
+left_bearing = {int(bearing / 2)}
+right_bearing = {int(bearing / 2)}
 
 for codepoint, glyph_name, svg_path in {glyphs!r}:
   glyph = font.createChar(codepoint, glyph_name)
   glyph.importOutlines(svg_path)
   left, _, _, _ = glyph.boundingBox()
-  glyph.transform(psMat.translate(-left, 0))
-  glyph.right_side_bearing = {letter_spacing}
+  glyph.transform(psMat.translate(-left + left_bearing, 0))
+  glyph.left_side_bearing = left_bearing
+  glyph.right_side_bearing = right_bearing
+  if snap is not None:
+    glyph.width = int(math.ceil(glyph.width / snap)) * snap
+
+space = font.createChar(32, 'space')
+space.width = {space_width}
 
 font.generate({str(output_path.resolve())!r})
 font.close()
