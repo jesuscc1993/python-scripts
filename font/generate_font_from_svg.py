@@ -109,36 +109,47 @@ def get_glyphs(parent_path: Path):
     if not svg_path.is_file() or svg_path.suffix.lower() != '.svg':
       continue
 
-    prefix, separator, letter = svg_path.stem.partition('_')
-    if (
-      prefix not in ('lowercase', 'uppercase')
-      or not separator
-      or len(letter) != 1
-      or not letter.isascii()
-      or not letter.isalpha()
-    ):
-      logger.warn(
-        f'Skipping "{svg_path.name}": expected '
-        '"lowercase_<letter>.svg" or "uppercase_<letter>.svg".'
-      )
-      continue
+    prefix, separator, suffix = svg_path.stem.partition('_')
+    code_point = None
+    glyph_name = svg_path.stem
 
-    character = letter.lower() if prefix == 'lowercase' else letter.upper()
-    code_point = ord(character)
-    if code_point in glyph_paths_by_code_point:
+    if prefix in ('lowercase', 'uppercase'):
+      if (
+        not separator
+        or len(suffix) != 1
+        or not suffix.isascii()
+        or not suffix.isalpha()
+      ):
+        logger.warn(
+          f'Skipping "{svg_path.name}": expected '
+          '"lowercase_<letter>.svg" or "uppercase_<letter>.svg".'
+        )
+        continue
+
+      glyph_name = suffix.lower() if prefix == 'lowercase' else suffix.upper()
+      code_point = ord(glyph_name)
+    elif prefix.upper().startswith('U+') and separator:
+      try:
+        code_point = int(f'0x{prefix[2:]}', 0)
+      except ValueError:
+        logger.warn(
+          f'Skipping "{svg_path.name}": invalid Unicode code point prefix.'
+        )
+        continue
+      glyph_name = suffix
+
+    if code_point is not None and code_point in glyph_paths_by_code_point:
       raise ValueError(
         f'"{svg_path.name}" and "{glyph_paths_by_code_point[code_point].name}" '
-        f'both define the "{character}" glyph.'
+        f'both define U+{code_point:04X}.'
       )
 
-    glyph_paths_by_code_point[code_point] = svg_path
-    glyphs.append((code_point, character, str(svg_path.resolve())))
+    if code_point is not None:
+      glyph_paths_by_code_point[code_point] = svg_path
+    glyphs.append((code_point, glyph_name, str(svg_path.resolve())))
 
   if not glyphs:
-    raise ValueError(
-      'No SVG files named "lowercase_<letter>.svg" or '
-      '"uppercase_<letter>.svg" were found.'
-    )
+    raise ValueError('No valid SVG glyph files were found.')
 
   return glyphs
 
@@ -173,7 +184,18 @@ font.familyname = {font_name!r}
 font.fontname = {postscript_name!r}
 font.fullname = {font_name!r}
 
+seen_code_points = set()
+
 for codepoint, glyph_name, svg_path in {glyphs!r}:
+  if codepoint is None:
+    codepoint = fontforge.unicodeFromName(glyph_name)
+  if codepoint < 0:
+    print(f'Warning: skipping "{{svg_path}}": unknown glyph name "{{glyph_name}}".')
+    continue
+  if codepoint in seen_code_points:
+    raise ValueError(f'Multiple SVG files define U+{{codepoint:04X}}.')
+  seen_code_points.add(codepoint)
+
   glyph = font.createChar(codepoint, glyph_name)
   glyph.importOutlines(svg_path)
   glyph.left_side_bearing = half_bearing

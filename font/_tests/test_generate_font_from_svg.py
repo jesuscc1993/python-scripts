@@ -34,18 +34,16 @@ class TestGetGlyphs(unittest.TestCase):
       [(ord('a'), 'a'), (ord('A'), 'A')],
     )
 
-  def test_ignores_svg_files_without_a_case_prefix(self):
-    (self.parent_path / 'icon.svg').touch()
+  def test_maps_named_glyph_files_using_fontforge_names(self):
+    (self.parent_path / 'a.svg').touch()
+    (self.parent_path / 'hyphen.svg').touch()
+    (self.parent_path / 'U+002D_hyphen.svg').touch()
 
-    with (
-      patch('generate_font_from_svg.logger.warn') as warning,
-      self.assertRaisesRegex(ValueError, 'No SVG files'),
-    ):
-      get_glyphs(self.parent_path)
+    glyphs = get_glyphs(self.parent_path)
 
-    warning.assert_called_once_with(
-      'Skipping "icon.svg": expected '
-      '"lowercase_<letter>.svg" or "uppercase_<letter>.svg".'
+    self.assertEqual(
+      [(codepoint, name) for codepoint, name, _ in glyphs],
+      [(None, 'a'), (None, 'hyphen'), (45, 'hyphen')],
     )
 
   def test_warns_and_continues_past_invalid_svg_names(self):
@@ -135,6 +133,12 @@ class TestGetGlyphs(unittest.TestCase):
       self.assertNotIn('glyph.transform(', script)
       self.assertIn('glyph.left_side_bearing = half_bearing', script)
       self.assertIn('glyph.right_side_bearing = half_bearing', script)
+      self.assertIn('fontforge.unicodeFromName(glyph_name)', script)
+      self.assertIn('seen_code_points = set()', script)
+      self.assertIn(
+        'Warning: skipping "{svg_path}": unknown glyph name "{glyph_name}".',
+        script,
+      )
       self.assertIn('snap = 100', script)
       self.assertIn("space = font.createChar(32, 'space')", script)
       self.assertIn('space.width = space_width', script)
