@@ -101,7 +101,7 @@ def get_font_metrics(
 
 def get_glyphs(parent_path: Path):
   glyphs = []
-  glyph_paths_by_codepoint = {}
+  glyph_paths_by_code_point = {}
 
   for svg_path in sorted(
     parent_path.iterdir(), key=lambda path: path.name.lower()
@@ -125,13 +125,13 @@ def get_glyphs(parent_path: Path):
 
     character = letter.lower() if prefix == 'lowercase' else letter.upper()
     code_point = ord(character)
-    if code_point in glyph_paths_by_codepoint:
+    if code_point in glyph_paths_by_code_point:
       raise ValueError(
-        f'"{svg_path.name}" and "{glyph_paths_by_codepoint[code_point].name}" '
+        f'"{svg_path.name}" and "{glyph_paths_by_code_point[code_point].name}" '
         f'both define the "{character}" glyph.'
       )
 
-    glyph_paths_by_codepoint[code_point] = svg_path
+    glyph_paths_by_code_point[code_point] = svg_path
     glyphs.append((code_point, character, str(svg_path.resolve())))
 
   if not glyphs:
@@ -154,37 +154,36 @@ def generate_font(
   space_width: int,
   snap: int | None,
 ):
-  fontforge_command, environment = get_fontforge_command()
+  font_forge_command, environment = get_font_forge_command()
 
   postscript_name = re.sub(r'[^A-Za-z0-9-]', '', font_name) or 'GeneratedFont'
   font_forge_script = f"""import fontforge
 import math
-import psMat
+
+snap = {snap!r}
+half_bearing = {int(bearing / 2)}
+space_width = {space_width}
 
 font = fontforge.font()
-font.encoding = 'UnicodeFull'
+font.ascent = {font_ascent} + half_bearing
+font.descent = {font_descent} + half_bearing
 font.em = {font_em}
-font.ascent = {font_ascent}
-font.descent = {font_descent}
+font.encoding = 'UnicodeFull'
 font.familyname = {font_name!r}
-font.fullname = {font_name!r}
 font.fontname = {postscript_name!r}
-snap = {snap!r}
-left_bearing = {int(bearing / 2)}
-right_bearing = {int(bearing / 2)}
+font.fullname = {font_name!r}
 
 for codepoint, glyph_name, svg_path in {glyphs!r}:
   glyph = font.createChar(codepoint, glyph_name)
   glyph.importOutlines(svg_path)
-  left, _, _, _ = glyph.boundingBox()
-  glyph.transform(psMat.translate(-left + left_bearing, 0))
-  glyph.left_side_bearing = left_bearing
-  glyph.right_side_bearing = right_bearing
+  glyph.left_side_bearing = half_bearing
+  glyph.right_side_bearing = half_bearing
+
   if snap is not None:
     glyph.width = int(math.ceil(glyph.width / snap)) * snap
 
 space = font.createChar(32, 'space')
-space.width = {space_width}
+space.width = space_width
 
 font.generate({str(output_path.resolve())!r})
 font.close()
@@ -195,7 +194,7 @@ font.close()
     script_path.write_text(font_forge_script, encoding='utf-8')
     subprocess.run(
       [
-        *fontforge_command,
+        *font_forge_command,
         '-nosplash',
         '-lang=py',
         '-script',
@@ -206,7 +205,7 @@ font.close()
     )
 
 
-def get_fontforge_command():
+def get_font_forge_command():
   executable = shutil.which('fontforge')
   if executable is None:
     raise FileNotFoundError('FontForge was not found on PATH.')

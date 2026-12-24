@@ -128,18 +128,16 @@ class TestGetGlyphs(unittest.TestCase):
     def run_fontforge(command, check, env):
       script = Path(command[-1]).read_text(encoding='utf-8')
       self.assertIn('font.em = 1300', script)
-      self.assertIn('font.ascent = 900', script)
-      self.assertIn('font.descent = 400', script)
+      self.assertIn('font.ascent = 900 + half_bearing', script)
+      self.assertIn('font.descent = 400 + half_bearing', script)
       self.assertNotIn('source_baseline', script)
-      self.assertIn(
-        'glyph.transform(psMat.translate(-left + left_bearing, 0))',
-        script,
-      )
-      self.assertIn('glyph.left_side_bearing = left_bearing', script)
-      self.assertIn('glyph.right_side_bearing = right_bearing', script)
+      self.assertNotIn('glyph.boundingBox()', script)
+      self.assertNotIn('glyph.transform(', script)
+      self.assertIn('glyph.left_side_bearing = half_bearing', script)
+      self.assertIn('glyph.right_side_bearing = half_bearing', script)
       self.assertIn('snap = 100', script)
       self.assertIn("space = font.createChar(32, 'space')", script)
-      self.assertIn('space.width = 600', script)
+      self.assertIn('space.width = space_width', script)
       self.assertIn(
         'glyph.width = int(math.ceil(glyph.width / snap)) * snap',
         script,
