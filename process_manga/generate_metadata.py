@@ -9,7 +9,7 @@ from mtprompt import Prompt
 from mtvalidation import parse_arg
 from xml.etree import ElementTree
 
-from _common import IMAGE_EXTENSIONS
+from _common import FLAT_IMAGE_EXTENSIONS
 
 MAX_RESULTS = 9
 TYPE_BLACKLIST = ['Light Novel', 'Novel']
@@ -266,7 +266,7 @@ def find_cover_path(
     name, extension = os.path.splitext(entry.name)
     if (
       name.lower() == COVER_NAME
-      and extension.lower().lstrip('.') in IMAGE_EXTENSIONS
+      and extension.lower().lstrip('.') in FLAT_IMAGE_EXTENSIONS
     ):
       return entry.path
 

@@ -7,6 +7,7 @@ from mtprompt import Prompt
 from mtvalidation import DataType, parse_arg
 from xml.etree import ElementTree
 
+from _constants import TIFF_IMAGE_EXTENSIONS
 from _photoshop_utils import extract_vector_layers, format_svg_subpath
 
 
@@ -31,7 +32,7 @@ def generate_svg(image_path: str):
       os.path.join(root, name)
       for root, _, names in os.walk(image_path)
       for name in names
-      if os.path.splitext(name)[1].lower() in {'.tif', '.tiff'}
+      if os.path.splitext(name)[1].lower() in TIFF_IMAGE_EXTENSIONS
     ]
   else:
     logger.error(f'Path does not exist: "{image_path}"')
@@ -59,10 +60,13 @@ def generate_svg(image_path: str):
       output_folder = os.path.join(os.path.dirname(tif_path), stem)
       os.makedirs(output_folder, exist_ok=True)
       used_names = set()
-      for layer_name, subpaths, layer_color in vector_layers:
-        suffix = sanitize_layer_name(layer_name)
-        if suffix is None:
-          suffix = 'layer'
+      for layer_name, subpaths, layer_color, folder_names in vector_layers:
+        name_parts = [
+          sanitized
+          for name in (*folder_names, layer_name)
+          if (sanitized := sanitize_layer_name(name)) is not None
+        ]
+        suffix = '_'.join(name_parts) or 'layer'
         if suffix in used_names:
           duplicate_index = 2
           while f'{suffix}_{duplicate_index}' in used_names:

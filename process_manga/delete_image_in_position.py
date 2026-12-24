@@ -7,7 +7,7 @@ from mtvalidation import DataType, parse_arg
 from send2trash import send2trash
 from tqdm import tqdm
 
-from _common import IMAGE_EXTENSIONS
+from _common import FLAT_IMAGE_EXTENSIONS
 
 
 def main():
@@ -68,7 +68,7 @@ def process_chapter(
     [
       f
       for f in os.listdir(chapter_folder)
-      if os.path.splitext(f)[1].lstrip('.').lower() in IMAGE_EXTENSIONS
+      if os.path.splitext(f)[1].lstrip('.').lower() in FLAT_IMAGE_EXTENSIONS
     ]
   )
 

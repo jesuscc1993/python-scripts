@@ -26,7 +26,16 @@ VOLUME_NUMBER_REGEX = rf'{VOLUME_REGEX}{NUMBER_REGEX}'
 CHAPTER_NUMBER_REGEX = rf'{CHAPTER_REGEX}{NUMBER_REGEX}'
 
 ITEM_EXTENSIONS = ['cbz', 'zip']
-IMAGE_EXTENSIONS = ['webp', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff', 'tif']
+FLAT_IMAGE_EXTENSIONS = [
+  'webp',
+  'jpg',
+  'jpeg',
+  'png',
+  'gif',
+  'bmp',
+  'tiff',
+  'tif',
+]
 
 
 def select_parent_folder(

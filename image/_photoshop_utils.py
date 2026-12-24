@@ -47,7 +47,7 @@ def parse_layer_records(layer_data: bytes):
 
   layer_count = abs(struct.unpack_from('<h', layer_data)[0])
   offset = 2
-  vector_layers = []
+  layers = []
 
   for _ in range(layer_count):
     if offset + 18 > len(layer_data):
@@ -68,13 +68,25 @@ def parse_layer_records(layer_data: bytes):
     if extra_end > len(layer_data):
       raise ValueError('Layer data exceeds its container.')
 
-    name, vector_paths, layer_color = parse_layer_extra(
+    name, vector_paths, layer_color, section_type = parse_layer_extra(
       layer_data[offset:extra_end]
     )
     offset = extra_end
-    if vector_paths:
-      vector_layers.append((name, vector_paths, layer_color))
+    layers.append((name, vector_paths, layer_color, section_type))
 
+  groups = []
+  vector_layers = []
+  for name, vector_paths, layer_color, section_type in reversed(layers):
+    if section_type == 3:
+      if groups:
+        groups.pop()
+      continue
+    if section_type in (1, 2):
+      groups.append(name)
+    elif vector_paths:
+      vector_layers.append((name, vector_paths, layer_color, tuple(groups)))
+
+  vector_layers.reverse()
   return vector_layers
 
 
@@ -102,6 +114,7 @@ def parse_layer_extra(extra: bytes):
 
   vector_paths = []
   layer_color = None
+  section_type = None
   while offset + 12 <= len(extra):
     signature = extra[offset : offset + 4][::-1]
     if signature not in (b'8BIM', b'8B64'):
@@ -116,12 +129,16 @@ def parse_layer_extra(extra: bytes):
       name = parse_unicode_layer_name(block_data)
     elif key == b'vscg':
       layer_color = parse_layer_color(block_data)
+    elif key in (b'lsct', b'lsdk'):
+      if len(block_data) < 4:
+        raise ValueError('Layer section divider is incomplete.')
+      section_type = struct.unpack_from('<I', block_data)[0]
     elif key in (b'vmsk', b'vsms'):
       parsed_paths = parse_vector_mask(block_data)
       if parsed_paths and (key == b'vmsk' or not vector_paths):
         vector_paths = parsed_paths
 
-  return name, vector_paths, layer_color
+  return name, vector_paths, layer_color, section_type
 
 
 def parse_unicode_layer_name(data: bytes):

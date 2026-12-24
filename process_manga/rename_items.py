@@ -12,7 +12,7 @@ from _common import (
   CHAPTER_NUMBER_REGEX,
   ENDING_REGEX,
   EPILOGUE_REGEX,
-  IMAGE_EXTENSIONS,
+  FLAT_IMAGE_EXTENSIONS,
   INTEGER_REGEX,
   SEASON_REGEX,
   SIDE_STORY_REGEX,
@@ -87,7 +87,7 @@ def get_processed_name(
   if not is_dir:
     new_name, ext = os.path.splitext(new_name)
     ext = ext.lower()
-    if ext.lstrip('.') in IMAGE_EXTENSIONS:
+    if ext.lstrip('.') in FLAT_IMAGE_EXTENSIONS:
       return base_name
   else:
     ext = ''

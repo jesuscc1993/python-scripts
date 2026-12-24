@@ -2,13 +2,13 @@ import os
 
 from PIL import Image, ImageChops, ImageColor
 
-from _constants import IMAGE_EXTENSIONS
+from _constants import FLAT_IMAGE_EXTENSIONS
 
 
 def is_image_file(
   filename: str,
 ):
-  return os.path.splitext(filename)[1].lower() in IMAGE_EXTENSIONS
+  return os.path.splitext(filename)[1].lower() in FLAT_IMAGE_EXTENSIONS
 
 
 def round_to_even(

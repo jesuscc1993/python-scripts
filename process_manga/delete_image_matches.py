@@ -8,7 +8,7 @@ from mtvalidation import DataType, parse_arg
 from send2trash import send2trash
 from tqdm import tqdm
 
-from _common import IMAGE_EXTENSIONS
+from _common import FLAT_IMAGE_EXTENSIONS
 
 HASH_THRESHOLD = 10
 
@@ -51,7 +51,7 @@ def process_root(
     ref_paths = [
       os.path.join(img_path, f)
       for f in os.listdir(img_path)
-      if os.path.splitext(f)[1].lstrip('.').lower() in IMAGE_EXTENSIONS
+      if os.path.splitext(f)[1].lstrip('.').lower() in FLAT_IMAGE_EXTENSIONS
     ]
   else:
     ref_paths = [img_path]
@@ -148,7 +148,7 @@ def get_images_by_spot(
     [
       f
       for f in os.listdir(folder_path)
-      if os.path.splitext(f)[1].lstrip('.').lower() in IMAGE_EXTENSIONS
+      if os.path.splitext(f)[1].lstrip('.').lower() in FLAT_IMAGE_EXTENSIONS
     ]
   )
 
