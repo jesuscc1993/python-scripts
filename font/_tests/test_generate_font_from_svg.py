@@ -9,6 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from generate_font_from_svg import (
   generate_font,
+  get_kerning,
   get_font_metrics,
   get_glyphs,
 )
@@ -100,6 +101,23 @@ class TestGetGlyphs(unittest.TestCase):
       get_font_metrics(self.parent_path), (1300, 900, 400, 100, 600, None)
     )
 
+  def test_reads_pair_kerning_from_config(self):
+    with (self.parent_path / 'config.json').open(
+      'w', encoding='utf-8'
+    ) as config:
+      json.dump({'kerning': {'fa': -80, 'fe': -60}}, config)
+
+    self.assertEqual(get_kerning(self.parent_path), {'fa': -80, 'fe': -60})
+
+  def test_rejects_invalid_pair_kerning(self):
+    with (self.parent_path / 'config.json').open(
+      'w', encoding='utf-8'
+    ) as config:
+      json.dump({'kerning': {'f': -80}}, config)
+
+    with self.assertRaisesRegex(ValueError, 'two-character glyph pairs'):
+      get_kerning(self.parent_path)
+
   def test_rejects_font_metrics_that_do_not_sum_to_em(self):
     with (self.parent_path / 'config.json').open(
       'w', encoding='utf-8'
@@ -142,6 +160,10 @@ class TestGetGlyphs(unittest.TestCase):
       self.assertIn('snap = 100', script)
       self.assertIn("space = font.createChar(32, 'space')", script)
       self.assertIn('space.width = space_width', script)
+      self.assertIn("kerning = {'fa': -80}", script)
+      self.assertIn('font.addLookupSubtable(', script)
+      self.assertIn("'pair_kerning_subtable',", script)
+      self.assertIn('left_glyph.addPosSub(', script)
       self.assertIn(
         'glyph.width = int(math.ceil(glyph.width / snap)) * snap',
         script,
@@ -164,6 +186,7 @@ class TestGetGlyphs(unittest.TestCase):
         100,
         600,
         100,
+        {'fa': -80},
       )
 
 

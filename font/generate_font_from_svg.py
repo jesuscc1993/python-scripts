@@ -27,6 +27,7 @@ def main():
     space_width,
     snap,
   ) = get_font_metrics(parent_path)
+  kerning = get_kerning(parent_path)
   font_name = parent_path.name or 'GeneratedFont'
   output_path = parent_path / f'{font_name}.ttf'
 
@@ -40,6 +41,7 @@ def main():
     bearing,
     space_width,
     snap,
+    kerning,
   )
   logger.success(f'Generated "{output_path}".')
 
@@ -97,6 +99,33 @@ def get_font_metrics(
     )
 
   return font_em, font_ascent, font_descent, bearing, space_width, snap
+
+
+def get_kerning(parent_path: Path) -> dict[str, int]:
+  config_path = parent_path / 'config.json'
+  with config_path.open(encoding='utf-8') as config_file:
+    config = json.load(config_file)
+
+  if not isinstance(config, dict):
+    raise TypeError('"config.json" must contain a JSON object.')
+
+  kerning = config.get('kerning', {})
+  if not isinstance(kerning, dict):
+    raise TypeError('"config.json" "kerning" must be an object.')
+
+  for pair, adjustment in kerning.items():
+    if not isinstance(pair, str):
+      raise TypeError('"config.json" "kerning" keys must be strings.')
+    if len(pair) != 2:
+      raise ValueError(
+        '"config.json" "kerning" keys must be two-character glyph pairs.'
+      )
+    if isinstance(adjustment, bool) or not isinstance(adjustment, int):
+      raise TypeError(
+        '"config.json" "kerning" values must be integer adjustments.'
+      )
+
+  return kerning
 
 
 def get_glyphs(parent_path: Path):
@@ -164,6 +193,7 @@ def generate_font(
   bearing: int,
   space_width: int,
   snap: int | None,
+  kerning: dict[str, int] | None = None,
 ):
   font_forge_command, environment = get_font_forge_command()
 
@@ -206,6 +236,24 @@ for codepoint, glyph_name, svg_path in {glyphs!r}:
 
 space = font.createChar(32, 'space')
 space.width = space_width
+
+kerning = {kerning or {}!r}
+if kerning:
+  font.addLookup(
+    'pair_kerning',
+    'gpos_pair',
+    (),
+    (('kern', (('latn', ('dflt',)),)),),
+  )
+  font.addLookupSubtable('pair_kerning', 'pair_kerning_subtable')
+  for pair, adjustment in kerning.items():
+    left_glyph = font[ord(pair[0])]
+    right_glyph = font[ord(pair[1])]
+    left_glyph.addPosSub(
+      'pair_kerning_subtable',
+      right_glyph.glyphname,
+      adjustment,
+    )
 
 font.generate({str(output_path.resolve())!r})
 font.close()
