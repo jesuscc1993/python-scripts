@@ -12,6 +12,7 @@ from _photoshop_utils import extract_vector_layers, format_svg_subpath
 
 
 FALLBACK_COLOR = '#fff'
+OVERWRITE_EXISTING = False
 
 
 def main():
@@ -42,7 +43,6 @@ def generate_svg(image_path: str):
     logger.error(f'No TIFF images found at "{image_path}".')
     return []
 
-  output_paths = []
   for tif_path in tif_paths:
     with Image.open(tif_path) as image:
       photoshop_data = image.tag_v2.get(37724)
@@ -74,12 +74,18 @@ def generate_svg(image_path: str):
           suffix = f'{suffix}_{duplicate_index}'
         used_names.add(suffix)
         output_path = os.path.join(output_folder, f'{suffix}.svg')
-        if os.path.exists(output_path) and os.path.getmtime(
-          output_path
-        ) >= os.path.getmtime(tif_path):
-          logger.trace(f'Skipping "{output_path}". SVG is up to date.')
-          output_paths.append(output_path)
-          continue
+
+        if os.path.exists(output_path):
+          if not OVERWRITE_EXISTING:
+            logger.trace(f'Skipping "{output_path}". SVG already exists.')
+            continue
+          elif os.path.getmtime(output_path) >= os.path.getmtime(tif_path):
+            logger.trace(
+              f'Skipping "{output_path}". SVG already exists and is up to date.'
+            )
+            continue
+        else:
+          logger.trace(f'Creating "{output_path}".')
 
         svg = make_svg(
           layer_name,
@@ -94,9 +100,6 @@ def generate_svg(image_path: str):
           file.write(svg)
 
         logger.success(f'Saved "{output_path}".')
-        output_paths.append(output_path)
-
-  return output_paths
 
 
 def make_svg(
