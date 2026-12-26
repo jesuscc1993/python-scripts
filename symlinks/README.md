@@ -50,6 +50,7 @@ To use [mklink_specific_game_saves.py](mklink_specific_game_saves.py), you will 
 [
   {
     "path_prefix": str,
+    "expand": bool, // create folders if they do not exist (default: true)
     "items": [
       {
         "src": str,

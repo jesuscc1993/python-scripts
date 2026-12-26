@@ -27,13 +27,16 @@ def main():
   for group in read_json_file(mappings_path):
     path_prefix = group.get('path_prefix')
     items = group.get('items')
+    expand = group.get('expand', True)
     logger.log(f'\nProcessing group: {path_prefix} with {len(items)} mappings.')
 
     for item in items:
       src = item.get('src')
       dest = item.get('dest')
       is_file = item.get('isFile', False)
-      expand = item.get('expand', True)
+      expand_item = item.get('expand')
+      if expand_item is None:
+        expand_item = expand
 
       if not dest:
         dest = os.path.basename(src)
@@ -47,9 +50,9 @@ def main():
         continue
 
       if is_file:
-        link_file(src_path, dest_path, make_dirs=expand)
+        link_file(src_path, dest_path, make_dirs=expand_item)
       else:
-        link_dir(src_path, dest_path, make_dirs=expand)
+        link_dir(src_path, dest_path, make_dirs=expand_item)
 
   logger.success('Finished generating links for specific game saves.')
 
