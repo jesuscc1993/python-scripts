@@ -172,8 +172,6 @@ def extract_child_archives(
   parent_folder_path: str,
   remove_archives=True,
 ):
-  logger.log(f'Extracting archives in "{parent_folder_path}"...')
-
   archives = []
   for root, _, files in os.walk(parent_folder_path, topdown=False):
     for file_name in files:
