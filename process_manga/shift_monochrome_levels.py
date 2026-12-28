@@ -9,6 +9,7 @@ from _common import process_folder_images, select_parent_folder
 from _image_utils import save_image_to_path
 
 LOGGING_ENABLED = False
+FORCE_GRAYSCALE = False
 
 GRAYSCALE_TOLERANCE = 16
 LEVEL_TOLERANCE = 5
@@ -47,6 +48,10 @@ def process_image(
   file_path: str,
 ):
   img = Image.open(file_path)
+
+  if FORCE_GRAYSCALE:
+    img = img.convert('L')
+
   if not is_grayscale(img):
     logger.write(
       LogLevel.TRACE,
