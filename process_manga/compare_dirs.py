@@ -52,7 +52,10 @@ def main():
           )
           logger.failure(mismatch_text)
       else:
-        logger.trace(f'Failed to determine ranges for "{item_name}".')
+        if not range_a:
+          logger.trace(f'  Failed to determine range for "{path_a}".')
+        if not range_b:
+          logger.trace(f'  Failed to determine range for "{path_b}".')
     elif path_a:
       missing_in_b.append(subfolders_a[item_name])
       logger.warn(
