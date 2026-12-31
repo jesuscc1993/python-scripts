@@ -54,6 +54,11 @@ Downloads manga chapter images from a URL pattern.
 
 Searches MyAnimeList and generates a `ComicInfo.xml` + `cover.jpg` for each manga folder.
 
+### [generate_size_report.py](generate_size_report.py)
+
+Generates a report listing average volume/chapter sizes, total sizes, and each
+folder's share of the combined total.
+
 ### [merge_volumes.py](merge_volumes.py)
 
 Merges chapter folders into their corresponding volume folders.
