@@ -26,11 +26,16 @@ def main():
       'Enter the path to the directory containing your manga folders'
     )
 
-  process_parent_folder(parent_dir)
+  force_recalculate = parse_arg(2, DataType.BOOL)
+  if force_recalculate is None:
+    force_recalculate = Prompt.bool('Force recalculate sizes?', default=False)
+
+  process_parent_folder(parent_dir, force_recalculate)
 
 
 def process_parent_folder(
   parent_dir: str,
+  force_recalculate=False,
 ):
   volume_folders = []
   chapter_folders = []
@@ -41,7 +46,7 @@ def process_parent_folder(
   )
 
   for manga_dir in manga_dirs:
-    size_key, size, total_size = process_folder(manga_dir)
+    size_key, size, total_size = process_folder(manga_dir, force_recalculate)
     if size_key == METADATA_SIZE_PER_VOL_KEY and size is not None:
       volume_folders.append((size, os.path.basename(manga_dir), total_size))
     elif size_key == METADATA_SIZE_PER_CH_KEY and size is not None:
@@ -62,6 +67,7 @@ def process_parent_folder(
 
 def process_folder(
   manga_dir: str,
+  force_recalculate=False,
 ) -> tuple[str | None, int | None, int]:
   volume_items = []
   chapter_items = []
@@ -76,13 +82,17 @@ def process_folder(
       continue
 
     if entry.is_dir():
-      size = get_or_calculate_size(entry.path, METADATA_SIZE_KEY)
+      size = get_or_calculate_size(
+        entry.path, METADATA_SIZE_KEY, force_recalculate
+      )
     else:
       size = get_file_size(entry.path)
 
     items.append(size)
 
-  total_size = get_or_calculate_size(manga_dir, METADATA_SIZE_KEY)
+  total_size = get_or_calculate_size(
+    manga_dir, METADATA_SIZE_KEY, force_recalculate
+  )
   metadata = read_metadata(manga_dir) or {}
   if volume_items:
     scale_key = METADATA_SIZE_PER_VOL_KEY
@@ -93,7 +103,7 @@ def process_folder(
   else:
     return None, None, total_size
 
-  if metadata.get(scale_key) is None:
+  if force_recalculate or metadata.get(scale_key) is None:
     average_size = sum(scale_items) / len(scale_items)
     metadata[scale_key] = round(average_size)
     write_metadata(manga_dir, metadata)
@@ -125,10 +135,11 @@ def get_file_size(
 def get_or_calculate_size(
   dir_path: str,
   key: str,
+  force_recalculate=False,
 ) -> int:
   metadata = read_metadata(dir_path) or {}
   size = metadata.get(key)
-  if size is not None:
+  if not force_recalculate and size is not None:
     if isinstance(size, str):
       size = int(size.replace(',', ''))
     if isinstance(size, bool) or not isinstance(size, int) or size < 0:
