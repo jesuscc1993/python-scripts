@@ -34,7 +34,7 @@ if __name__ == '__main__':
   try:
     status = main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
     status = FAILED
 
   Prompt.enter_to_exit(timeout=status == SUCCEEDED)

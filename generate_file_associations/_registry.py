@@ -24,7 +24,7 @@ def add_registry_entry(
         f'Set registry key "{get_registry_key(root, path, name)}" with value "{value}"'
       )
   except Exception as ex:
-    logger.error(
+    logger.exception(
       f'Could not add registry entry for "{get_registry_key(root, path)}":\n{ex}'
     )
 
@@ -49,7 +49,7 @@ def delete_registry_entry(
       f'Could not find registry entry "{get_registry_key(root, path, name)}"'
     )
   except Exception as ex:
-    logger.error(
+    logger.exception(
       f'Could not delete registry entry "{get_registry_key(root, path)}":\n{ex}'
     )
 
@@ -77,7 +77,7 @@ def get_registry_value(
   except FileNotFoundError:
     return None
   except Exception as ex:
-    logger.error(
+    logger.exception(
       f'Could not get value for registry entry "{get_registry_key(root, path, name)}":\n{ex}'
     )
     return None

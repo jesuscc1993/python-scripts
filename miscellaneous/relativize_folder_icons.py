@@ -70,15 +70,15 @@ def process_folder(
 
       ctypes.windll.kernel32.SetFileAttributesW(desktop_ini_path, 0x02 | 0x04)
   except PermissionError:
-    logger.error(f'Permission denied for "{desktop_ini_path}"')
+    logger.exception(f'Permission denied for "{desktop_ini_path}"')
   except Exception as ex:
-    logger.error(f'Could not process "{desktop_ini_path}":\n{ex}')
+    logger.exception(f'Could not process "{desktop_ini_path}":\n{ex}')
 
 
 if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

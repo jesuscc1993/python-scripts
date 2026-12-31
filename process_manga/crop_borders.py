@@ -47,7 +47,7 @@ def process_image(
         if resized_img.size != img.size:
           save_image_to_path(resized_img, file_path)
   except Exception as ex:
-    logger.error(f'Could not process {file_path}:\n{ex}')
+    logger.exception(f'Could not process {file_path}:\n{ex}')
 
 
 def crop_blanks(
@@ -89,6 +89,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

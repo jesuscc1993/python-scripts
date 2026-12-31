@@ -45,7 +45,7 @@ def process_ebook_file(ebook_file_path):
     pack_ebook(ebook_file_path, ebook_dir_path)
 
   except Exception as ex:
-    logger.error(
+    logger.exception(
       f'An error occurred while processing "{ebook_file_name}":\n{ex}'
     )
 
@@ -111,7 +111,7 @@ def process_html_file(html_path):
     logger.success(f'Cleaned "{file_name}".')
 
   except Exception as ex:
-    logger.error(f'An error occurred while processing "{file_name}":\n{ex}')
+    logger.exception(f'An error occurred while processing "{file_name}":\n{ex}')
 
 
 def clean_soup(
@@ -160,6 +160,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

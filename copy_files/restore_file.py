@@ -19,7 +19,7 @@ def main():
     return True
 
   except ValueError as ex:
-    logger.error(ex)
+    logger.exception(ex)
     return False
 
 
@@ -55,7 +55,7 @@ if __name__ == '__main__':
   try:
     success = main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
     success = False
 
   Prompt.enter_to_exit(timeout=SUCCESS_TIMEOUT, success=success)

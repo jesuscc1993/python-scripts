@@ -261,7 +261,7 @@ def process_dir(
       set_folder_icon(dir_path, dest_ico_name, overwrite_existing=overwrite)
 
   except Exception as ex:
-    logger.error(f'Could not process "{dir_path}": {ex}')
+    logger.exception(f'Could not process "{dir_path}": {ex}')
 
   Attr.add(ini_path, HIDDEN_SYSTEM_FILE_ATTRS)
 
@@ -516,6 +516,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

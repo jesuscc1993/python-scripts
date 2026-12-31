@@ -60,6 +60,6 @@ if __name__ == '__main__':
     run_as_admin()
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

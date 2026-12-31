@@ -99,7 +99,7 @@ def process_file(
     logger.success(f'Updated {len(updates)} cover file(s) in "{file_name}".')
 
   except Exception as ex:
-    logger.error(f'An error occurred while processing "{file_name}":\n{ex}')
+    logger.exception(f'An error occurred while processing "{file_name}":\n{ex}')
 
 
 def find_external_cover(
@@ -268,6 +268,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

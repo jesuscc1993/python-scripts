@@ -41,13 +41,13 @@ def download_from_yt(
       ydl.download([youtube_url])
       logger.success('Download complete.')
   except Exception as ex:
-    logger.error(f'Download failed: {ex}')
+    logger.exception(f'Download failed: {ex}')
 
 
 if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

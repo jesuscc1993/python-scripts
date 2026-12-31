@@ -42,7 +42,7 @@ def get_group_name(
             parts = re.split(r'[-_]', protocol)
             return ' '.join(p.capitalize() for p in parts)
   except Exception as ex:
-    logger.error(f'Failed to read {url_file_path}: {ex}')
+    logger.exception(f'Failed to read {url_file_path}: {ex}')
   return None
 
 
@@ -50,6 +50,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

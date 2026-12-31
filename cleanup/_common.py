@@ -47,7 +47,7 @@ def delete_children_for_dir(dir_pattern, file_patterns=None):
       ]
 
     except Exception as ex:
-      logger.error(f'Could not list "{matching_dir}": {ex}')
+      logger.exception(f'Could not list "{matching_dir}": {ex}')
       failed = True
       continue
 

@@ -74,4 +74,4 @@ def save_asset(
     img.save(filepath)
     logger.success(f'Saved "{filepath}"')
   except Exception as ex:
-    logger.error(f'Could not save {filepath}:\n{ex}')
+    logger.exception(f'Could not save {filepath}:\n{ex}')

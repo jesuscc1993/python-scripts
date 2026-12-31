@@ -30,7 +30,7 @@ def clear_cache_for_package_manager(
       subprocess.run([exe] + args, check=True)
 
     except subprocess.CalledProcessError as e:
-      logger.error(f'Error running {formatted_command}: {e}')
+      logger.exception(f'Error running {formatted_command}: {e}')
 
     print()
   else:
@@ -41,6 +41,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

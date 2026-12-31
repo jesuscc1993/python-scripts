@@ -129,7 +129,7 @@ def load_switch_mapping():
 
     return mapping
   except Exception as ex:
-    logger.error(f'Failed to load switch mapping:\n{ex}')
+    logger.exception(f'Failed to load switch mapping:\n{ex}')
 
     with contextlib.suppress(Exception):
       return read_json_file(path)
@@ -141,6 +141,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

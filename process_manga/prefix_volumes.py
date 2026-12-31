@@ -63,7 +63,7 @@ def prompt_chapter_ranges(
       [float(x.strip()) for x in re.split(r'[,\s]+', ranges_input)]
     )
   except Exception as ex:
-    logger.error(f'Invalid input:\n{ex}')
+    logger.exception(f'Invalid input:\n{ex}')
     return None
   if len(chapter_bounds) < 1:
     logger.error('At least one boundary is required.')
@@ -120,6 +120,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

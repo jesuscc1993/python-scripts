@@ -151,7 +151,7 @@ def generate_no_meta_files(
         logger.success(f'Created "{formatted_file_path}" file.')
 
     except Exception as ex:
-      logger.error(f'Could not create "{filename}":\n{ex}')
+      logger.exception(f'Could not create "{filename}":\n{ex}')
 
 
 def fetch_manga_info(dir_path: str, name: str):
@@ -216,7 +216,7 @@ def fetch_manga_info(dir_path: str, name: str):
       generate_cover_image(manga, cover_path)
 
     except Exception as ex:
-      logger.error(f'Error processing "{dir_name}": {ex}')
+      logger.exception(f'Error processing "{dir_name}": {ex}')
 
   else:
     logger.trace(
@@ -253,7 +253,7 @@ def generate_cover_image(
     logger.success(f'Generated "{formatted_cover_path}" file.')
 
   except Exception as ex:
-    logger.error(f'Could not save "{formatted_cover_path}":\n{ex}')
+    logger.exception(f'Could not save "{formatted_cover_path}":\n{ex}')
 
 
 def find_cover_path(
@@ -283,6 +283,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit(timeout=True)

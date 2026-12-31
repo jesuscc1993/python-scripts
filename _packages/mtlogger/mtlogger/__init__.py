@@ -125,13 +125,12 @@ class Logger:
     self.print(LogLevel.ERROR, self.format_failure(msg), LogOptions(**kwargs))
 
   # other functions
-  def unhandled_error(self, msg='', **kwargs: Unpack[LogOptions]):
+  def exception(self, msg='', **kwargs: Unpack[LogOptions]):
     traceback.print_exc()
-    self.print(
-      LogLevel.ERROR,
-      self.format_error(f'Unhandled error: {msg}'),
-      LogOptions(**kwargs),
-    )
+    self.error(msg, **kwargs)
+
+  def unhandled_exception(self, msg='', **kwargs: Unpack[LogOptions]):
+    self.exception(self.format_error(f'Unhandled exception: {msg}'), **kwargs)
 
   def hr(self, char='─'):
     print(

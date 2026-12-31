@@ -80,7 +80,7 @@ def download_images_from_chapter(
         with open(img_name, 'wb') as f:
           f.write(img_data)
   except Exception as ex:
-    logger.error(f'Could not download chapter {chapter_number}:\n{ex}')
+    logger.exception(f'Could not download chapter {chapter_number}:\n{ex}')
 
 
 def pad_string(
@@ -94,6 +94,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

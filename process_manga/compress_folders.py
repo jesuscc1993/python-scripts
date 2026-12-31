@@ -19,6 +19,6 @@ if __name__ == '__main__':
       process_parent_folder,
     )
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

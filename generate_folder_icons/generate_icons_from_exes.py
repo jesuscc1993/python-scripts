@@ -69,7 +69,7 @@ def process_dir(
     set_folder_icon(dir_path, rel_exe_path)
 
   except Exception as ex:
-    logger.error(f'Could not process "{dir_path}": {ex}')
+    logger.exception(f'Could not process "{dir_path}": {ex}')
 
 
 def find_exe(
@@ -108,6 +108,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit(timeout=True)

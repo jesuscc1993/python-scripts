@@ -104,4 +104,4 @@ def save_image_to_path(
       )
 
   except Exception as ex:
-    logger.error(f'Error processing "{original_img_path}":\n{ex}')
+    logger.exception(f'Error processing "{original_img_path}":\n{ex}')

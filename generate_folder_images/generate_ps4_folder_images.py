@@ -35,7 +35,7 @@ def download_game_cover(
     response = requests.get(url)
     response.raise_for_status()
   except Exception as ex:
-    logger.error(f'Could not fetch game data {url}:\n{ex}')
+    logger.exception(f'Could not fetch game data {url}:\n{ex}')
     return
 
   soup = BeautifulSoup(response.text, 'html.parser')
@@ -49,7 +49,7 @@ def download_game_cover(
     image_response = requests.get(image_url)
     image_response.raise_for_status()
   except Exception as ex:
-    logger.error(f'Could not download {image_url}:\n{ex}')
+    logger.exception(f'Could not download {image_url}:\n{ex}')
     return
 
   img = Image.open(BytesIO(image_response.content))
@@ -61,6 +61,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

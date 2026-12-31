@@ -48,7 +48,7 @@ class Prompt:
         try:
           val = to_list(val)
         except ValueError as ex:
-          logger.error(f'{ex}\n')
+          logger.exception(f'{ex}\n')
           continue
 
       logger.log()
@@ -94,7 +94,7 @@ class Prompt:
         try:
           val = to_int(val)
         except ValueError as ex:
-          logger.error(f'{ex}\n')
+          logger.exception(f'{ex}\n')
           continue
 
       logger.log()
@@ -113,7 +113,7 @@ class Prompt:
         try:
           val = to_float(val)
         except ValueError as ex:
-          logger.error(f'{ex}\n')
+          logger.exception(f'{ex}\n')
           continue
 
       logger.log()
@@ -163,7 +163,7 @@ class Prompt:
         try:
           val = to_path(val)
         except ValueError as ex:
-          logger.error(f'{ex}\n')
+          logger.exception(f'{ex}\n')
           continue
 
       logger.log()
@@ -187,7 +187,7 @@ class Prompt:
         try:
           val = to_dir(val)
         except ValueError as ex:
-          logger.error(f'{ex}\n')
+          logger.exception(f'{ex}\n')
           continue
 
       logger.log()
@@ -211,7 +211,7 @@ class Prompt:
         try:
           val = to_file(val)
         except ValueError as ex:
-          logger.error(f'{ex}\n')
+          logger.exception(f'{ex}\n')
           continue
 
       logger.log()

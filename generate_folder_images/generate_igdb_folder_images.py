@@ -92,7 +92,7 @@ def get_access_token():
     ACCESS_TOKEN = response.json().get('access_token')
     return ACCESS_TOKEN
   except Exception as ex:
-    logger.error(f'Could not get access token:\n{ex}')
+    logger.exception(f'Could not get access token:\n{ex}')
 
   return None
 
@@ -132,7 +132,7 @@ def get_cover_image(
     )
 
   except Exception as ex:
-    logger.error(f'Could not fetch data for game {query}:\n{ex}')
+    logger.exception(f'Could not fetch data for game {query}:\n{ex}')
 
   return None
 
@@ -145,7 +145,7 @@ def download_image(
     response.raise_for_status()
     return Image.open(BytesIO(response.content))
   except Exception as ex:
-    logger.error(f'Could not download {image_url}:\n{ex}')
+    logger.exception(f'Could not download {image_url}:\n{ex}')
 
   return None
 
@@ -160,7 +160,7 @@ def save_image(
     img = resize_image(img, FOLDER_IMAGE_W, FOLDER_IMAGE_W)
     img.save(save_path, JPEG_FORMAT, quality=JPEG_QUALITY)
   except Exception as ex:
-    logger.error(f'Could not save "{save_path}":\n{ex}')
+    logger.exception(f'Could not save "{save_path}":\n{ex}')
 
 
 def process_folder(
@@ -195,6 +195,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

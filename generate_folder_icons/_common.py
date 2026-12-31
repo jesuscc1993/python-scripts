@@ -130,7 +130,7 @@ def image_to_ico(
         Attr.hide(ico_path)
 
   except Exception as ex:
-    logger.error(f'Error converting "{image_path}" to ICO:\n{ex}')
+    logger.exception(f'Error converting "{image_path}" to ICO:\n{ex}')
 
 
 def set_folder_icon(
@@ -188,7 +188,7 @@ def read_ini(
       config.read(ini_path, encoding=encoding)
 
     except Exception as ex:
-      logger.error(f'Failed to read "{ini_path}": {ex}')
+      logger.exception(f'Failed to read "{ini_path}": {ex}')
 
   return config, encoding
 

@@ -69,7 +69,7 @@ def search_game(
     response.raise_for_status()
     return response.json().get('items', [])
   except Exception as ex:
-    logger.error(f'Error searching for game "{name}":\n{ex}')
+    logger.exception(f'Error searching for game "{name}":\n{ex}')
     return []
 
 
@@ -77,6 +77,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

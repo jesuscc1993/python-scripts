@@ -22,7 +22,7 @@ def main():
     return backup_updated_files(src_dir_path, dest_dir_path)
 
   except ValueError as ex:
-    logger.error(ex)
+    logger.exception(ex)
     return False
 
 
@@ -52,7 +52,7 @@ def backup_updated_files(
       try:
         shutil.copy2(src_file_path, dest_file_path)
       except Exception as ex:
-        logger.error(f'Failed to back up "{src_file_path}":\n{ex}')
+        logger.exception(f'Failed to back up "{src_file_path}":\n{ex}')
         success = False
         continue
 
@@ -65,7 +65,7 @@ if __name__ == '__main__':
   try:
     success = main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
     success = False
 
   Prompt.enter_to_exit(timeout=SUCCESS_TIMEOUT, success=success)

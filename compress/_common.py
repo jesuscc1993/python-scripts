@@ -151,7 +151,9 @@ def compress_folder(
       result_type = INCOMPLETE
 
   except Exception as ex:
-    logger.error(f'An error occurred while processing "{folder_name}":\n{ex}')
+    logger.exception(
+      f'An error occurred while processing "{folder_name}":\n{ex}'
+    )
     result_type = FAILED
 
   finally:
@@ -160,7 +162,7 @@ def compress_folder(
         os.remove(tmp_zip_path)
 
     except Exception as cleanup_ex:
-      logger.error(
+      logger.exception(
         f'Unable to remove temporary archive "{tmp_zip_path}":\n{cleanup_ex}'
       )
       result_type = FAILED
@@ -248,7 +250,9 @@ def extract_archive(
     return SUCCEEDED
 
   except Exception as ex:
-    logger.error(f'An error occurred while processing "{folder_name}":\n{ex}')
+    logger.exception(
+      f'An error occurred while processing "{folder_name}":\n{ex}'
+    )
     return FAILED
 
 

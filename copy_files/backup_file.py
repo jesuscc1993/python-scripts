@@ -39,7 +39,7 @@ def main():
       return backup_file(og_file_path)
 
   except ValueError as ex:
-    logger.error(ex)
+    logger.exception(ex)
     return False
 
 
@@ -94,7 +94,7 @@ def backup_file(
         os.remove(tmp_file_path)
 
     except Exception as rollback_ex:
-      logger.error(
+      logger.exception(
         f'Failed to clean up or restore backup "{bak_file_name}":\n{rollback_ex}'
       )
 
@@ -109,7 +109,7 @@ if __name__ == '__main__':
   try:
     success = main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
     success = False
 
   Prompt.enter_to_exit(timeout=SUCCESS_TIMEOUT, success=success)

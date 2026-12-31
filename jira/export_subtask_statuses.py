@@ -119,7 +119,7 @@ def process_tickets(ticket_ids: list[str], skip_completed: bool):
             logger.debug(f'Failed to process child: {ex}')
 
     except Exception as ex:
-      logger.error(f'Failed to fetch child items for {ticket_id}: {ex}')
+      logger.exception(f'Failed to fetch child items for {ticket_id}: {ex}')
 
   return data
 
@@ -185,13 +185,13 @@ def export_to_excel(data: list[dict]):
     workbook.save(OUTPUT_FILE_PATH)
 
   except Exception as ex:
-    logger.error(f'Failed to write Excel file: {ex}')
+    logger.exception(f'Failed to write Excel file: {ex}')
 
 
 if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

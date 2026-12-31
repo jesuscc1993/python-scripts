@@ -23,7 +23,7 @@ def make_link(
   try:
     remove_link(dest_path)
   except Exception as ex:
-    logger.error(f'Failed to remove existing path "{dest_path}": {ex}')
+    logger.exception(f'Failed to remove existing path "{dest_path}": {ex}')
     return
 
   dest_dir = os.path.dirname(dest_path)
@@ -37,7 +37,7 @@ def make_link(
     Path(dest_path).symlink_to(src_path, target_is_dir)
     logger.success(f'Linked "{dest_path}" to "{src_path}".')
   except Exception as ex:
-    logger.error(f'Failed to link "{dest_path}" to "{src_path}": {ex}')
+    logger.exception(f'Failed to link "{dest_path}" to "{src_path}": {ex}')
 
 
 def remove_link(

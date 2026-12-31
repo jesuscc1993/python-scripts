@@ -48,7 +48,7 @@ def process_image(
         save_image_to_path(blank_free_image, file_path)
 
   except Exception as ex:
-    logger.error(f'Could not process {file_path}:\n{ex}')
+    logger.exception(f'Could not process {file_path}:\n{ex}')
 
 
 def is_blank_strip(
@@ -148,7 +148,9 @@ def save_image_splits(
     os.remove(original_img_path)
 
   except Exception as ex:
-    logger.error(f'Could not save split images for {original_img_path}:\n{ex}')
+    logger.exception(
+      f'Could not save split images for {original_img_path}:\n{ex}'
+    )
 
     for i in range(num_splits):
       split_file_path = f'{base_name}.{i + 1}{ext}'
@@ -160,6 +162,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

@@ -90,7 +90,7 @@ def process_dir(
     save_metadata(dir_path, score)
     # suffix_dir_score(dir_path, score)
   except Exception as ex:
-    logger.error(f'Error processing "{dir_name}": {ex}')
+    logger.exception(f'Error processing "{dir_name}": {ex}')
 
 
 def find_exact_match(name: str, media_type: str):
@@ -192,6 +192,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit(timeout=True)

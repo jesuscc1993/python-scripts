@@ -119,7 +119,7 @@ def generate_game_shortcut(
     logger.success(f'Created shortcut for "{shortcut_path}"')
 
   except Exception as ex:
-    logger.error(f'Failed to create shortcut for "{game["name"]}":\n{ex}')
+    logger.exception(f'Failed to create shortcut for "{game["name"]}":\n{ex}')
 
 
 def parse_vdf(
@@ -170,6 +170,6 @@ if __name__ == '__main__':
   try:
     main()
   except Exception as ex:
-    logger.unhandled_error(ex)
+    logger.unhandled_exception(ex)
 
   Prompt.enter_to_exit()

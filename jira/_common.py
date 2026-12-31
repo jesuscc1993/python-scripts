@@ -60,7 +60,7 @@ def get_jira_client():
       logger.debug(f'Connected to {jira_url}')
       return _jira_client
     except Exception as ex:
-      logger.error(f'Failed to connect to {jira_url}: {ex}')
+      logger.exception(f'Failed to connect to {jira_url}: {ex}')
       sys.exit(1)
 
 
@@ -90,7 +90,7 @@ def fetch_and_find_in_issue(issue_id: str, pattern: re.Pattern):
   try:
     issue = get_jira_client().issue(issue_id.strip())
   except Exception as ex:
-    logger.error(f'Failed to fetch {issue_id}: {ex}')
+    logger.exception(f'Failed to fetch {issue_id}: {ex}')
     return None
 
   return find_in_issue(issue, pattern)
