@@ -148,21 +148,37 @@ def generate_report(
   chapter_folders: list[tuple[int, str, int]],
 ):
   total_size = sum(folder[2] for folder in volume_folders + chapter_folders)
+  sections = []
+
+  if volume_folders:
+    if chapter_folders:
+      sections.extend(['## By volume', ''])
+
+    sections.extend(
+      [
+        *generate_table('vol.', volume_folders, total_size),
+        '',
+      ]
+    )
+
+  if chapter_folders:
+    if volume_folders:
+      sections.extend(['## By chapter', ''])
+
+    sections.extend(
+      [
+        *generate_table('ch.', chapter_folders, total_size),
+        '',
+      ]
+    )
 
   return '\n'.join(
     [
-      '<title>Manga size report</title>',
+      '<title>Manga Size Report</title>',
       '',
-      '# Manga folder sizes',
+      '# Manga Size Report',
       '',
-      '## Average size per volume',
-      '',
-      *generate_table('vol.', volume_folders, total_size),
-      '',
-      '## Average size per chapter',
-      '',
-      *generate_table('ch.', chapter_folders, total_size),
-      '',
+      *sections,
     ]
   )
 

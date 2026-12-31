@@ -5,11 +5,37 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from generate_size_report import format_size, process_parent_folder
+from generate_size_report import (
+  format_size,
+  generate_report,
+  process_parent_folder,
+)
 from mtfs import read_metadata
 
 
 class TestGenerateSizeReport(unittest.TestCase):
+  def test_generate_report_omits_unused_sections_and_headings(self):
+    volume_report = generate_report(
+      [(10, 'Volume Manga', 100)],
+      [],
+    )
+    chapter_report = generate_report(
+      [],
+      [(5, 'Chapter Manga', 50)],
+    )
+    empty_report = generate_report([], [])
+
+    self.assertNotIn('## By volume', volume_report)
+    self.assertNotIn('## By chapter', volume_report)
+    self.assertIn('| Volume Manga |', volume_report)
+
+    self.assertNotIn('## By volume', chapter_report)
+    self.assertNotIn('## By chapter', chapter_report)
+    self.assertIn('| Chapter Manga |', chapter_report)
+
+    self.assertNotIn('## By volume', empty_report)
+    self.assertNotIn('## By chapter', empty_report)
+
   def test_writes_sizes_to_metadata_and_sorts_report_tables(self):
     with tempfile.TemporaryDirectory() as temp_dir:
       parent_dir = os.path.join(temp_dir, 'library')
@@ -58,7 +84,10 @@ class TestGenerateSizeReport(unittest.TestCase):
       with open(report_path, encoding='utf-8') as report_file:
         report = report_file.read()
 
-      self.assertIn('<title>Manga size report</title>', report)
+      self.assertIn('<title>Manga Size Report</title>', report)
+      self.assertIn('# Manga Size Report', report)
+      self.assertIn('## By volume', report)
+      self.assertIn('## By chapter', report)
       self.assertIn(
         '| Folder | Avg. vol. size | Total size | % of total |',
         report,
@@ -98,7 +127,7 @@ class TestGenerateSizeReport(unittest.TestCase):
         f'{manga_percent:.2f}% |',
         report,
       )
-      volume_table, chapter_table = report.split('## Average size per chapter')
+      volume_table, chapter_table = report.split('## By chapter')
       self.assertLess(
         volume_table.index('| Larger Manga |'),
         volume_table.index('| Manga |'),
