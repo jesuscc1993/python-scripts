@@ -6,12 +6,11 @@ from mtprompt import Prompt
 from mtvalidation import DataType, parse_arg
 
 from _common import process_folder_images, select_parent_folder
-from _image_utils import save_image_to_path
+from _image_utils import is_grayscale, save_image_to_path
 
 LOGGING_ENABLED = False
 FORCE_GRAYSCALE = False
 
-GRAYSCALE_TOLERANCE = 16
 LEVEL_TOLERANCE = 5
 MIN_PERCENTILE = 5
 MAX_PERCENTILE = 99.9
@@ -91,21 +90,6 @@ def process_image(
 
   out_img = Image.fromarray(scaled)
   save_image_to_path(out_img, file_path, log=True)
-
-
-def is_grayscale(
-  img: Image.Image,
-  tolerance=GRAYSCALE_TOLERANCE,
-):
-  if img.mode == 'L':
-    return True
-  if img.mode in ['RGB', 'RGBA']:
-    arr = numpy.array(img)
-    if img.mode == 'RGBA':
-      arr = arr[:, :, :3]
-    diff = arr.max(axis=2) - arr.min(axis=2)
-    return numpy.all(diff <= tolerance)
-  return False
 
 
 def get_min_max(
