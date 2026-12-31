@@ -10,6 +10,13 @@ from _image_utils import resize_image, save_image_to_path
 from _settings import MAX_HEIGHT, MAX_WIDTH, WHITE_THRESHOLD
 
 
+CROP_BORDERS = True
+CROP_FOOTER = True
+MIN_FOOTER_GAP_PERCENTAGE = 4 / MAX_HEIGHT
+MAX_FOOTER_HEIGHT_PERCENTAGE = 1 / 15  # th of page
+MAX_FOOTER_WIDTH_PERCENTAGE = MAX_FOOTER_HEIGHT_PERCENTAGE * 2 / 3
+
+
 def main():
   parent_folder = parse_arg(1, DataType.DIR)
   if parent_folder is None:
@@ -38,19 +45,27 @@ def process_image(
       should_crop_horizontally = width > MAX_WIDTH
       should_crop_vertically = height > MAX_HEIGHT
       if should_crop_horizontally or should_crop_vertically:
-        cropped_img = crop_blanks(
-          img,
-          should_crop_horizontally,
-          should_crop_vertically,
-        )
+        cropped_img = img
+
+        if CROP_FOOTER:
+          cropped_img = crop_footer(cropped_img)
+
+        if CROP_BORDERS:
+          cropped_img = crop_borders(
+            cropped_img,
+            should_crop_horizontally,
+            should_crop_vertically,
+          )
+
         resized_img = resize_image(cropped_img)
         if resized_img.size != img.size:
           save_image_to_path(resized_img, file_path)
+
   except Exception as ex:
     logger.exception(f'Could not process {file_path}:\n{ex}')
 
 
-def crop_blanks(
+def crop_borders(
   img: Image.Image,
   should_crop_horizontally: bool,
   should_crop_vertically: bool,
@@ -83,6 +98,46 @@ def crop_blanks(
   cropped_array = np_img[y0:y1, x0:x1]
   cropped_img = Image.fromarray(cropped_array)
   return cropped_img
+
+
+def crop_footer(
+  img: Image.Image,
+):
+  np_img = numpy.array(img.convert('RGB'))
+  mask = numpy.any(np_img < WHITE_THRESHOLD, axis=2)
+
+  height, width = mask.shape
+  active_rows = numpy.flatnonzero(numpy.any(mask, axis=1))
+
+  if len(active_rows) == 0:
+    return img
+
+  groups = numpy.split(
+    active_rows,
+    numpy.where(numpy.diff(active_rows) > 1)[0] + 1,
+  )
+
+  if len(groups) < 2:
+    return img
+
+  footer = groups[-1]
+
+  footer_start = footer[0]
+  footer_height = footer[-1] - footer_start + 1
+  footer_width = numpy.count_nonzero(
+    numpy.any(mask[footer_start : footer[-1] + 1], axis=0)
+  )
+
+  gap = footer_start - groups[-2][-1] - 1
+
+  if (
+    gap < height * MIN_FOOTER_GAP_PERCENTAGE
+    or footer_height > height * MAX_FOOTER_HEIGHT_PERCENTAGE
+    or footer_width > width * MAX_FOOTER_WIDTH_PERCENTAGE
+  ):
+    return img
+
+  return img.crop((0, 0, width, footer_start))
 
 
 if __name__ == '__main__':
