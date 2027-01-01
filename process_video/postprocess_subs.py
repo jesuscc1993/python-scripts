@@ -7,7 +7,7 @@ from mtvalidation import DataType, parse_arg
 from _common import (
   post_process_subs_file,
 )
-from _constants import SUBTITLE_EXTS
+from _constants import TEXT_SUBTITLE_EXTS
 
 
 def main():
@@ -32,7 +32,7 @@ def process_file(
 ):
   file_name = os.path.basename(file_path)
   ext = os.path.splitext(file_name)[1].lower()
-  if ext not in SUBTITLE_EXTS:
+  if ext not in TEXT_SUBTITLE_EXTS:
     return
 
   dest_file_path = file_path

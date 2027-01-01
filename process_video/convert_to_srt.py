@@ -7,7 +7,7 @@ from send2trash import send2trash
 
 from _common import post_process_subs_file
 from _common_srt import has_srt_incompatible_data
-from _constants import SUBTITLE_EXTS, SRT_EXT
+from _constants import SRT_EXT, TEXT_SUBTITLE_EXTS
 
 
 def main():
@@ -41,7 +41,7 @@ def process_file(
   file_path: str,
 ):
   ext = os.path.splitext(file_path)[1].lower()
-  if ext not in SUBTITLE_EXTS or ext == SRT_EXT:
+  if ext not in TEXT_SUBTITLE_EXTS or ext == SRT_EXT:
     return
 
   if has_srt_incompatible_data(file_path, ext) and not Prompt.bool(

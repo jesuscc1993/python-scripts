@@ -8,7 +8,11 @@ from mtprompt import Prompt
 from mtvalidation import DataType, parse_arg
 
 from _common import post_process_subs_file
-from _constants import SUBTITLE_EXTS_BY_CODEC, VIDEO_EXTS
+from _constants import (
+  TEXT_SUBTITLE_EXTS,
+  TEXT_SUBTITLE_EXTS_BY_CODEC,
+  VIDEO_EXTS,
+)
 from _settings import SETTINGS
 
 LANGUAGE = 'eng'
@@ -51,7 +55,7 @@ def process_file(
   if any(
     os.path.exists(os.path.join(path, f'{name}{subtitle_ext}'))
     for path in [in_place_output_path, in_folder_output_path]
-    for subtitle_ext in SUBTITLE_EXTS_BY_CODEC.values()
+    for subtitle_ext in TEXT_SUBTITLE_EXTS_BY_CODEC.values()
   ):
     logger.trace(f'Skipping "{file_name}". Subtitles file already exists.')
     return
@@ -73,7 +77,7 @@ def process_file(
   for track_number, ((stream_idx, codec_name, _), track_title) in enumerate(
     zip(subtitle_streams, track_titles), start=1
   ):
-    subtitle_ext = SUBTITLE_EXTS_BY_CODEC[codec_name]
+    subtitle_ext = TEXT_SUBTITLE_EXTS_BY_CODEC[codec_name]
     if track_title:
       duplicate_suffix = (
         f'_{track_number}' if title_counts[track_title] > 1 else ''
@@ -122,7 +126,7 @@ def extract_subtitles(
   subtitle_ext: str,
 ):
   no_subs_found_message = (
-    f'Skipping "{file_name}". No {LANGUAGE} subtitles found.'
+    f'Skipping "{file_name}". No {LANGUAGE} text subtitles found.'
   )
 
   logger.log(
@@ -152,7 +156,7 @@ def extract_subtitles(
     if os.path.getsize(dest_file_path) == 0:
       os.remove(dest_file_path)
       logger.warn(f'{no_subs_found_message}\n')
-    else:
+    elif subtitle_ext in TEXT_SUBTITLE_EXTS:
       post_process_subs_file(dest_file_path, subtitle_ext)
       logger.success(f'Extracted "{dest_file_path}".\n')
   else:
@@ -187,7 +191,7 @@ def find_subtitle_streams(
     for stream in json.loads(result.stdout).get('streams', []):
       if (
         stream.get('codec_type') == 'subtitle'
-        and stream.get('codec_name') in SUBTITLE_EXTS_BY_CODEC
+        and stream.get('codec_name') in TEXT_SUBTITLE_EXTS_BY_CODEC
       ):
         tags = stream.get('tags', {})
         language = tags.get('language', '').lower()
