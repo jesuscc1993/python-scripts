@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 
 from mtlogger import logger
@@ -6,6 +7,8 @@ from mtprompt import Prompt
 from mtvalidation import parse_arg
 
 from _constants import SUCCESS_TIMEOUT
+
+BAK_REGEXP = r'\.bak(?=\.|$)'
 
 
 def main():
@@ -28,9 +31,9 @@ def restore_backups(
   dir_path: str,
 ):
   for filename in os.listdir(dir_path):
-    if '.bak.' in filename:
+    if re.search(BAK_REGEXP, filename, re.IGNORECASE):
       bak_path = os.path.join(dir_path, filename)
-      og_name = filename.replace('.bak.', '.', 1)
+      og_name = re.sub(BAK_REGEXP, '', filename, count=1, flags=re.IGNORECASE)
       og_path = os.path.join(dir_path, og_name)
 
       shutil.copy2(bak_path, og_path)
